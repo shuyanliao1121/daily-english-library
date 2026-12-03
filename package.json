@@ -1,0 +1,14 @@
+{
+  "name": "daily-english-library",
+  "version": "7.0.0",
+  "private": true,
+  "description": "Static English library; Node dependencies are for import and test tooling only.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/regression.test.mjs tests/import.test.mjs tests/schema-consistency.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

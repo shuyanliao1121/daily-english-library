@@ -75,7 +75,8 @@
                     "type": "string",
                     "minLength": 1,
                     "pattern": "\\S"
-                  }
+                  },
+                  "extension": false
                 },
                 "required": [
                   "id",
@@ -273,7 +274,11 @@
           "article": {
             "required": [
               "reading"
-            ]
+            ],
+            "type": "object",
+            "properties": {
+              "reading": true
+            }
           }
         }
       }

@@ -3,6 +3,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {validateReading} from './validate-reading.mjs';
+import {validatePackStructure} from './validate-pack.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
@@ -14,36 +15,17 @@ const pack=JSON.parse(fs.readFileSync(importPath,'utf8'));
 const fail=m=>{throw new Error(m)};
 const text=(v,n)=>{if(typeof v!=='string'||!v.trim())fail(`${n} must be a non-empty string`)};
 
-if(![1,2].includes(pack.version))fail('version must be 1 or 2');
-if(!Number.isInteger(pack.articleNumber))fail('articleNumber must be an integer');
-for(const k of ['article','words','speaking','expressions'])if(pack[k]===undefined)fail(`missing ${k}`);
-
+validatePackStructure(pack,fail);
 const a=pack.article;
-if(!a||a.n!==pack.articleNumber)fail('article.n must equal articleNumber');
-for(const k of ['title','category','framework','coreIdea','body','summaryZh'])text(a[k],`article.${k}`);
-if(pack.version===2 && !a.reading)fail('version 2 requires article.reading');
-const paragraphIds=a.reading ? validateReading(a.reading,fail) : null;
-if(!Array.isArray(a.themes) || a.themes.some(t=>typeof t!=='string'||!t.trim()))fail('article.themes must be an array');
-if(!Array.isArray(pack.words)||!Array.isArray(pack.speaking)||!Array.isArray(pack.expressions))fail('words/speaking/expressions must be arrays');
-
+if(a.n!==pack.articleNumber)fail('article.n must equal articleNumber');
+const paragraphIds=a.reading===undefined ? null : validateReading(a.reading,fail);
 const allowed=new Set(['vocab','academic','proper']);
 for(const [i,w] of pack.words.entries()){
-  for(const k of ['word','meaningZh','example'])text(w[k],`words[${i}].${k}`);
-  if(!allowed.has(w.type))fail(`words[${i}].type invalid`);
-  if(w.paragraphIds!==undefined && (!paragraphIds || !Array.isArray(w.paragraphIds) || new Set(w.paragraphIds).size!==w.paragraphIds.length || w.paragraphIds.some(id=>!paragraphIds.has(id))))fail(`words[${i}].paragraphIds invalid`);
+  if(w.paragraphIds!==undefined && (!paragraphIds || w.paragraphIds.some(id=>!paragraphIds.has(id))))fail(`words[${i}].paragraphIds references missing reading paragraphs`);
   if(w.source!==pack.articleNumber)fail(`words[${i}].source mismatch`);
 }
-for(const [i,s] of pack.speaking.entries()){
-  for(const k of ['question','category','framework','response'])text(s[k],`speaking[${i}].${k}`);
-  if(s.source!==pack.articleNumber)fail(`speaking[${i}].source mismatch`);
-  if(!Array.isArray(s.expressions)||s.expressions.some(x=>typeof x!=='string'||!x.trim()))fail(`speaking[${i}].expressions must contain non-empty strings`);
-}
-if(pack.speaking.length<1)fail('at least one Speaking card is required');
-for(const [i,e] of pack.expressions.entries()){
-  text(e.expression,`expressions[${i}].expression`);
-  if(e.meaningZh!==undefined)text(e.meaningZh,`expressions[${i}].meaningZh`);
-  if(e.source!==pack.articleNumber)fail(`expressions[${i}].source mismatch`);
-}
+for(const [i,s] of pack.speaking.entries())if(s.source!==pack.articleNumber)fail(`speaking[${i}].source mismatch`);
+for(const [i,e] of pack.expressions.entries())if(e.source!==pack.articleNumber)fail(`expressions[${i}].source mismatch`);
 
 function loadData(sources={}){
   const ctx={}; vm.createContext(ctx);

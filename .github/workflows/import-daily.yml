@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install import validation tooling
+        run: npm ci --ignore-scripts
+
       - name: Find changed import packs
         id: packs
         shell: bash
