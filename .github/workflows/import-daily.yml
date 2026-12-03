@@ -6,6 +6,10 @@ on:
     paths:
       - 'imports/daily-*.json'
 
+concurrency:
+  group: daily-english-import
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -18,18 +22,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
+      - name: Install import validation tooling
+        run: npm ci --ignore-scripts
+
       - name: Find changed import packs
         id: packs
         shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          files=$(git diff --diff-filter=AM --name-only HEAD^ HEAD -- 'imports/daily-*.json' | sort)
+          set -euo pipefail
+          base="$BEFORE"
+          if [[ "$base" =~ ^0+$ ]]; then base=$(git hash-object -t tree /dev/null); fi
+          files=$(git diff --diff-filter=AM --name-only "$base" HEAD -- 'imports/daily-*.json' | sort -V)
           if [ -z "$files" ]; then
             echo "No added or modified daily import packs found."
             echo "has_files=false" >> "$GITHUB_OUTPUT"
@@ -47,6 +59,8 @@ jobs:
       - name: Preview and import
         if: steps.packs.outputs.has_files == 'true'
         shell: bash
+        env:
+          PACK_FILES: ${{ steps.packs.outputs.files }}
         run: |
           set -euo pipefail
           while IFS= read -r file; do
@@ -55,7 +69,7 @@ jobs:
             node scripts/import-daily.mjs "$file"
             echo "=== Import: $file ==="
             node scripts/import-daily.mjs "$file" --write
-          done <<< "${{ steps.packs.outputs.files }}"
+          done <<< "$PACK_FILES"
 
       - name: Syntax check updated data
         if: steps.packs.outputs.has_files == 'true'

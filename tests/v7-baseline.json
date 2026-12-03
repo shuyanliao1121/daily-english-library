@@ -1,0 +1,18 @@
+{
+  "data/articles.js": {
+    "sha256": "2e82a7b3d0d13e3bcb47c8f317ef7f90475d4bc08e45a179332c2df17a388f48",
+    "bytes": 519212
+  },
+  "data/expressions.js": {
+    "sha256": "37c4f3b222b87fe60e23bc2d33650344a7ad7783052583ae98c47603e1e523c1",
+    "bytes": 9434
+  },
+  "data/speaking.js": {
+    "sha256": "44b3a4f28fe07a1f499cfbfabde0b1bec49754af4e16ff8768320800cd2fc6d1",
+    "bytes": 84818
+  },
+  "data/words.js": {
+    "sha256": "de8134a417b5bb57cc0b598b9cffa49ea45df2b14f152b83cbc727352fdbed4b",
+    "bytes": 123541
+  }
+}
