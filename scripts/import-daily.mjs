@@ -30,7 +30,7 @@ const allowed=new Set(['vocab','academic','proper']);
 for(const [i,w] of pack.words.entries()){
   for(const k of ['word','meaningZh','example'])text(w[k],`words[${i}].${k}`);
   if(!allowed.has(w.type))fail(`words[${i}].type invalid`);
-  if(w.paragraphIds!==undefined && (!paragraphIds || !Array.isArray(w.paragraphIds) || w.paragraphIds.some(id=>!paragraphIds.has(id))))fail(`words[${i}].paragraphIds invalid`);
+  if(w.paragraphIds!==undefined && (!paragraphIds || !Array.isArray(w.paragraphIds) || new Set(w.paragraphIds).size!==w.paragraphIds.length || w.paragraphIds.some(id=>!paragraphIds.has(id))))fail(`words[${i}].paragraphIds invalid`);
   if(w.source!==pack.articleNumber)fail(`words[${i}].source mismatch`);
 }
 for(const [i,s] of pack.speaking.entries()){
@@ -128,7 +128,6 @@ console.log(`Speaking cards: ${pack.speaking.length}`);
 console.log(`Expressions: ${pack.expressions.length}`);
 if(dupWords.length)console.log(`Warning: existing words: ${dupWords.join(', ')}`);
 if(dupQs.length)fail(`duplicate Speaking question: ${dupQs.join(' | ')}`);
-if(!write){console.log('\nPreview only. Re-run with --write to import.');process.exit(0)}
 
 const files=['data/articles.js','data/words.js','data/speaking.js','data/expressions.js'];
 const before=Object.fromEntries(files.map(p=>[p,fs.readFileSync(path.join(root,p),'utf8')]));
@@ -154,6 +153,7 @@ const post=loadData(candidate);
   if(post.words.length!==d.words.length+pack.words.length)fail('post-import word count mismatch');
   if(post.speakingCards.length!==d.speakingCards.length+pack.speaking.length)fail('post-import Speaking count mismatch');
   if(post.expressions.length!==d.expressions.length+pack.expressions.length)fail('post-import expression count mismatch');
+if(!write){console.log('\nPreview only. Re-run with --write to import.');process.exit(0)}
 try{
   for(const p of files)fs.writeFileSync(path.join(root,p),candidate[p]);
   console.log('\nIMPORT SUCCESS');

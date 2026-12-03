@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {root,createIncrementalCopy} from './incremental.mjs';
+import {root,createIncrementalCopy,fixture,nextNumber} from './incremental.mjs';
 import {loadPage} from './dom-harness.mjs';
-import * as fixture from './fixture-62.mjs';
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const baseline=JSON.parse(read('tests/v7-baseline.json'));
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
@@ -15,17 +14,17 @@ test('external classic scripts and all historical data bytes preserved',()=>{
  const html=read('index.html'),p=loadPage(root);
  assert.doesNotMatch(html,/<style\b|<script(?![^>]*\bsrc=)|const (articles|words|speakingCards|expressions)/);
  assert.equal(p.scripts.length,5);
- for(const [file,hash] of Object.entries(baseline))assert.equal(digest(fs.readFileSync(path.join(root,file))),hash,file);
+ for(const [file,baselineFile] of Object.entries(baseline))assert.equal(digest(Buffer.from(read(file).replace(/\r\n/g,'\n')).subarray(0,baselineFile.bytes)),baselineFile.sha256,file);
  assert.doesNotMatch(read('js/app.js'),/const (articles|words|speakingCards|expressions)\s*=/);
 });
 test('61 articles, 557 words, 86 Speaking Cards, 86 Expressions render',()=>{
  const p=loadPage(root),d=data(p);p.context.show('articles');assert.ok(!p.get('articles').classList.contains('hidden'));
- assert.equal(p.cards('articleList'),61);assert.equal(p.cards('wordList'),557);assert.equal(p.cards('speakingList'),86);assert.equal(p.cards('exprList'),86);
+ assert.equal(p.cards('articleList'),d.articles.length);assert.equal(p.cards('wordList'),d.words.length);assert.equal(p.cards('speakingList'),d.speakingCards.length);assert.equal(p.cards('exprList'),d.expressions.length);assert.ok(d.articles.length>=61&&d.words.length>=557&&d.speakingCards.length>=86&&d.expressions.length>=86);
  assert.equal(p.get('articleCount').textContent,d.articles.length);assert.equal(p.get('wordCount').textContent,d.words.length);assert.equal(p.get('speakingCount').textContent,d.speakingCards.length);
 });
 test('all 61 historical readers open; all 60 bodies and summaries retained; no invalid mode controls',()=>{
  const p=loadPage(root),d=data(p);let checked=0;
- for(const a of d.articles){p.context.openArticle(a.n);assert.ok(!p.get('reader').classList.contains('hidden'));const html=p.get('readerContent').innerHTML;
+ for(const a of d.articles.filter(a=>a.n<=61)){p.context.openArticle(a.n);assert.ok(!p.get('reader').classList.contains('hidden'));const html=p.get('readerContent').innerHTML;
   assert.doesNotMatch(html,/data-action="mode"/);
   if(a.n===1)assert.match(html,/还没有找到它的历史全文/);
   else {assert.ok(html.includes(p.context.legacyBody(d.archivedArticles[a.n])));assert.ok(html.includes(p.run(`esc(archivedSummaries[${a.n}])`)));checked++;}
@@ -35,7 +34,7 @@ test('all 61 historical readers open; all 60 bodies and summaries retained; no i
 test('article search, empty result, reset and saved filter',()=>{
  const p=loadPage(root);p.get('articleSearch').value='Why Index Funds';p.context.renderArticles();assert.equal(p.cards('articleList'),1);
  p.get('articleSearch').value='__no_match__';p.context.renderArticles();assert.equal(p.cards('articleList'),0);
- p.get('articleSearch').value='';p.context.renderArticles();assert.equal(p.cards('articleList'),61);
+ p.get('articleSearch').value='';p.context.renderArticles();assert.equal(p.cards('articleList'),data(p).articles.length);
  p.context.openArticle(61);p.context.toggleArticleSave();p.context.toggleArticleFilter();assert.equal(p.cards('articleList'),1);
 });
 test('legacy article and word favorites survive reload; retired mastery key is untouched',()=>{
@@ -62,11 +61,11 @@ test('Speaking reveal, category filters, Speaking and Expressions search',()=>{
 });
 test('dual modes default to Lumen, align core IDs, show Umbra extensions, remember mode',()=>{
  const p=loadPage(root),r={lumen:[{id:'p1',text:'TEST ONLY light'}],umbra:[{id:'p1',text:'TEST ONLY complex'},{id:'extra',text:'TEST ONLY expansion',extension:true}]};
- const inject=page=>page.run(`articles.push({n:62,title:'TEST ONLY',cat:'Test',framework:'Test',idea:'Test',reading:${JSON.stringify(r)}})`);
- inject(p);p.context.openArticle(62);assert.match(p.get('readerContent').innerHTML,/TEST.*ONLY.*light/);assert.doesNotMatch(p.get('readerContent').innerHTML,/data-paragraph="extra"/);
+ const inject=page=>page.run(`articles.push({n:9999,title:'TEST ONLY',cat:'Test',framework:'Test',idea:'Test',reading:${JSON.stringify(r)}})`);
+ inject(p);p.context.openArticle(9999);assert.match(p.get('readerContent').innerHTML,/TEST.*ONLY.*light/);assert.doesNotMatch(p.get('readerContent').innerHTML,/data-paragraph="extra"/);
  p.context.setReaderMode('umbra');assert.match(p.get('readerContent').innerHTML,/data-paragraph="extra"/);
  p.context.setReaderMode('compare');assert.equal((p.get('readerContent').innerHTML.match(/data-paragraph="p1"/g)||[]).length,1);p.context.closeArticle();
- const q=loadPage(root,p.storage);inject(q);q.context.openArticle(62);assert.equal(q.run('readerMode'),'compare');
+ const q=loadPage(root,p.storage);inject(q);q.context.openArticle(9999);assert.equal(q.run('readerMode'),'compare');
 });
 test('content rendering escapes malicious tags, attributes and quoted data actions',()=>{
  const p=loadPage(root);const unsafe='<img src=x onerror=alert(1)><p onclick="alert(2)">safe</p><script>alert(3)</script>';
@@ -85,7 +84,7 @@ test('only Read and Library main entries; no Review or mastery actions',()=>{
 test('incremental TEST ONLY #62 adds content without replacing history or templates',()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'del-next-'));
  try{createIncrementalCopy(tmp);for(const f of ['index.html','css/app.css','js/app.js','data/expressions.js'])assert.equal(fs.readFileSync(path.join(tmp,f),'utf8'),read(f));
- const old=data(loadPage(root)),p=loadPage(tmp),d=data(p);assert.equal(p.cards('articleList'),62);p.context.openArticle(62);assert.ok(p.get('readerContent').innerHTML.includes(p.context.legacyBody(fixture.body)));
+ const old=data(loadPage(root)),p=loadPage(tmp),d=data(p);assert.equal(p.cards('articleList'),old.articles.length+1);p.context.openArticle(nextNumber);assert.ok(p.get('readerContent').innerHTML.includes(p.context.legacyBody(fixture.body)));
  for(const key of ['articles','words','speakingCards'])assert.deepEqual(d[key].slice(0,old[key].length),old[key]);for(const key of ['archivedArticles','archivedSummaries'])for(const n of Object.keys(old[key]))assert.equal(d[key][n],old[key][n]);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });

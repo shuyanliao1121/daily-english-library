@@ -1,39 +1,25 @@
-# Phase 2 regression results
+# v7 verification results
 
-Status: 10/10 deterministic script-level tests PASS.
+Base: main c713dba. Existing tests were executed before edits: 5 pass / 5 fail (obsolete 36-issue/hash assumptions; see docs/V7-AUDIT.md).
 
-Method: load the actual external scripts in HTML order with Node's JavaScript VM and a minimal DOM/localStorage model. Persistence checks recreate the page runtime while retaining the same storage map. Data equality uses the previous single-file v6 as the baseline. These are script-level checks, not a browser engine simulation.
+## Automated script tests
 
-| Check | Result |
-| --- | --- |
-| External data separation | PASS: no inline data or script bodies; CSS and all five scripts referenced externally |
-| Frozen UI | PASS: stylesheet and runtime match previous v6 byte-for-byte; page changes are limited to external asset references |
-| Source data unchanged | PASS: all six original arrays/objects match the previous v6 |
-| 36 visible archive cards | PASS in DOM model: archive navigation exposes the section and renders 36 cards |
-| Historical article bodies | PASS: all 35 available bodies (#2–#36) render exactly; #1 missing-text notice preserved |
-| Chinese summaries | PASS: all 35 available summaries render exactly |
-| Words count | PASS: homepage and rendered cards both match 107 source entries |
-| Speaking count | PASS: homepage and rendered cards both match 36 source entries |
-| Article search | PASS: matching, empty-result and reset cases |
-| Random Review | PASS: article-idea and Speaking-question branches |
-| Article save persistence | PASS: saved and unsaved states retained across runtime reload; unrelated saved entry retained |
-| Word mastery | PASS: new → fuzzy → known → new, including reload persistence |
-| Word favorites | PASS: favorite persistence, Saved filter and removal |
-| Word search/category filters | PASS: search, Vocabulary, Academic, Proper Nouns, All, Saved |
-| Speaking reveal | PASS: reveal/hide state and button labels |
-| Speaking categories | PASS: Finance, Psychology, All; rendered counts match filtered data |
-| Auto / Light / Dark | PASS at script level: correct attribute, active choice and persistence; original system-dark CSS rules preserved |
-| Reading Lamp B | PASS: B selected; fixed alpha .12 and blur 38px, original CSS unchanged |
-| #37 incremental test | PASS: only articles.js, words.js and speaking.js changed |
-| #37 homepage/archive | PASS: 37 / 108 / 37; archive contains #37; totals show 36 bodies and 36 summaries |
-| #37 content | PASS: searchable article, body, Chinese summary, dummy word and Speaking Card render |
-| #37 template untouched | PASS: index.html, css/app.css, js/app.js and expressions.js are byte-identical |
-| Existing content during increment | PASS: original arrays and historical body/summary values unchanged |
+`node --test tests/regression.test.mjs tests/import.test.mjs`: **17 passed, 0 failed**.
 
-## Browser verification limit
+The updated regression preserves relevant original checks: external classic scripts, archive opening, text/summary retention, search, favorites across reload, word categories, Speaking reveal/categories, theme persistence, Reading Lamp B, and data-only incremental rendering. The retired Review/mastery assertions were replaced by checks that those actions are absent and their stored data is untouched. The historical LF-normalized byte-prefix hashes are from the fresh 61-issue clone; later append-only imports can still pass.
 
-A supervised preview was started, but browser navigation was rejected by the browser URL security policy. No browser workaround was used. Real-browser asset loading, layout, actual localStorage behavior and OS-driven Auto theme rendering have not been verified in this run. They must not be inferred from the script tests. An additional direct HTTP probe also could not reach the preview from the command environment; no HTTP delivery pass is claimed.
+New checks cover Lumen/Umbra/comparison, extension IDs, mode persistence, source-prioritized lookup, safe rendering, new/old import preview and write, numbering, duplicate prevention, source mismatches, missing content, invalid alignment, concurrent lock rejection and simulated mid-write failure restoring all four original data files. All import writes occur in temporary copies. The DOM model cannot establish layout, scroll behavior or browser storage behavior.
 
-## Delivery state
+## Real browser engine
 
-The shipped data remains the 36-article baseline. Dummy #37 lives only in reproducible test tooling. No Actions workflow or automatic publishing is included or started.
+`node tests/browser.mjs`: **42 checks passed**, no browser runtime exceptions. Microsoft Edge 158.0.4370.45, headless Chromium engine, Windows. Desktop 1280×900 uses mouse input; mobile 390×844 uses device/touch emulation and CDP touch events. This is actual browser execution, not the Node DOM harness, and is not a physical phone test.
+
+Each size checks all 61 historical readers, exact textContent equality for 60 bodies, all 60 Chinese summaries and no invalid legacy mode controls. It also checks article search, existing article favorites, default Lumen, click lookup, word favorite persistence, Umbra extensions, paragraph anchors on switching, extension-to-core fallback, comparison rows, close/reopen/reload position and mode, Library searches, Speaking reveal, old storage keys and horizontal overflow. A test revealed the need for a sticky Close/Save bar; the corrected implementation passed the rerun.
+
+Screenshots in tests/artifacts were visually inspected: mobile/desktop Read screens and dark reader comparison. These show synthetic TEST ONLY #62 served only by the browser test route. Production data still contains 61 indexes. Test artifacts contain no real user browser storage; the browser uses a fresh temporary profile.
+
+## Not verified
+
+Physical iOS Safari / Android Chrome, OS-level Auto theme changes, screen readers, browser private-mode quota failures, file:// browser-specific persistence, production hosting and the live GitHub main-branch import Action have not been exercised. No deployment, scheduled publication or real import was performed. v1/v2 import CLI behavior and workflow configuration were checked locally; do not infer a live Actions pass.
+
+Text meaning/difficulty and whether editorial paragraphs correspond semantically require human content review. The current historical archive has no real dual-version article; dual rendering is tested with clearly marked synthetic fixtures only.
