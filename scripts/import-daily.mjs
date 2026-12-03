@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {validateReading} from './validate-reading.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
@@ -14,20 +14,23 @@ const pack=JSON.parse(fs.readFileSync(importPath,'utf8'));
 const fail=m=>{throw new Error(m)};
 const text=(v,n)=>{if(typeof v!=='string'||!v.trim())fail(`${n} must be a non-empty string`)};
 
-if(pack.version!==1)fail('version must be 1');
+if(![1,2].includes(pack.version))fail('version must be 1 or 2');
 if(!Number.isInteger(pack.articleNumber))fail('articleNumber must be an integer');
 for(const k of ['article','words','speaking','expressions'])if(pack[k]===undefined)fail(`missing ${k}`);
 
 const a=pack.article;
 if(!a||a.n!==pack.articleNumber)fail('article.n must equal articleNumber');
 for(const k of ['title','category','framework','coreIdea','body','summaryZh'])text(a[k],`article.${k}`);
-if(!Array.isArray(a.themes))fail('article.themes must be an array');
+if(pack.version===2 && !a.reading)fail('version 2 requires article.reading');
+const paragraphIds=a.reading ? validateReading(a.reading,fail) : null;
+if(!Array.isArray(a.themes) || a.themes.some(t=>typeof t!=='string'||!t.trim()))fail('article.themes must be an array');
 if(!Array.isArray(pack.words)||!Array.isArray(pack.speaking)||!Array.isArray(pack.expressions))fail('words/speaking/expressions must be arrays');
 
 const allowed=new Set(['vocab','academic','proper']);
 for(const [i,w] of pack.words.entries()){
   for(const k of ['word','meaningZh','example'])text(w[k],`words[${i}].${k}`);
   if(!allowed.has(w.type))fail(`words[${i}].type invalid`);
+  if(w.paragraphIds!==undefined && (!paragraphIds || !Array.isArray(w.paragraphIds) || w.paragraphIds.some(id=>!paragraphIds.has(id))))fail(`words[${i}].paragraphIds invalid`);
   if(w.source!==pack.articleNumber)fail(`words[${i}].source mismatch`);
 }
 for(const [i,s] of pack.speaking.entries()){
@@ -42,10 +45,10 @@ for(const [i,e] of pack.expressions.entries()){
   if(e.source!==pack.articleNumber)fail(`expressions[${i}].source mismatch`);
 }
 
-function loadData(){
+function loadData(sources={}){
   const ctx={}; vm.createContext(ctx);
   for(const p of ['data/articles.js','data/words.js','data/speaking.js','data/expressions.js']){
-    vm.runInContext(fs.readFileSync(path.join(root,p),'utf8')+`
+    vm.runInContext((sources[p]??fs.readFileSync(path.join(root,p),'utf8'))+`
 ;globalThis.__x={
 articles:typeof articles==='undefined'?globalThis.__x?.articles:articles,
 archivedArticles:typeof archivedArticles==='undefined'?globalThis.__x?.archivedArticles:archivedArticles,
@@ -68,6 +71,7 @@ function assertIntegrity(d,label='data'){
   for(const n of nums){
     const row=d.articles.find(x=>x.n===n);
     for(const k of ['title','cat','framework','idea'])text(row[k],`${label}: article #${n}.${k}`);
+    if(row.reading)validateReading(row.reading,fail);
     if(n>=2){
       text(d.archivedArticles?.[n],`${label}: archived article #${n}`);
       text(d.archivedSummaries?.[n],`${label}: archived summary #${n}`);
@@ -101,6 +105,11 @@ function assertIntegrity(d,label='data'){
   }
 }
 
+// Exclusive write lock prevents concurrent imports from appending the same issue.
+const lockPath=path.join(root,'data/.import.lock');
+let lock;
+if(write)lock=fs.openSync(lockPath,'wx');
+try {
 const d=loadData();
 assertIntegrity(d,'pre-import');
 const max=Math.max(...d.articles.map(x=>x.n));
@@ -124,8 +133,8 @@ if(!write){console.log('\nPreview only. Re-run with --write to import.');process
 const files=['data/articles.js','data/words.js','data/speaking.js','data/expressions.js'];
 const before=Object.fromEntries(files.map(p=>[p,fs.readFileSync(path.join(root,p),'utf8')]));
 const j=x=>JSON.stringify(x,null,2);
-const article={n:a.n,title:a.title,cat:a.category,framework:a.framework,idea:a.coreIdea};
-const words=pack.words.map(w=>({w:w.word,zh:w.meaningZh,type:w.type,ex:w.example,src:`#${w.source}`}));
+const article={n:a.n,title:a.title,cat:a.category,framework:a.framework,idea:a.coreIdea,...(a.reading?{reading:a.reading}:{})};
+const words=pack.words.map(w=>({w:w.word,zh:w.meaningZh,type:w.type,ex:w.example,src:`#${w.source}`,...(w.paragraphIds?{paragraphIds:w.paragraphIds}:{})}));
 const speaking=pack.speaking.map(s=>({src:`#${s.source}`,cat:s.category,framework:s.framework,q:s.question,answer:s.response,expr:s.expressions}));
 const expressions=pack.expressions.map(e=>[e.expression,`#${e.source}`]);
 const additions={
@@ -135,23 +144,26 @@ const additions={
   'data/expressions.js':`\n\n// Imported Article #${a.n}\nexpressions.push(...${j(expressions)});\n`
 };
 
-try{
-  for(const p of files)fs.appendFileSync(path.join(root,p),additions[p]);
-  for(const p of files){
-    const r=spawnSync(process.execPath,['--check',path.join(root,p)],{encoding:'utf8'});
-    if(r.status!==0)fail(`syntax check failed for ${p}: ${r.stderr}`);
-  }
-  const post=loadData();
+// Parse and validate the complete candidate before touching any data file.
+const candidate=Object.fromEntries(files.map(p=>[p,before[p]+additions[p]]));
+for(const p of files)new vm.Script(candidate[p],{filename:p});
+const post=loadData(candidate);
   assertIntegrity(post,'post-import');
   if(post.articles.length!==d.articles.length+1)fail('post-import article count mismatch');
   if(!post.articles.some(x=>x.n===a.n)||!post.archivedArticles[a.n]||!post.archivedSummaries[a.n])fail('post-import article verification failed');
   if(post.words.length!==d.words.length+pack.words.length)fail('post-import word count mismatch');
   if(post.speakingCards.length!==d.speakingCards.length+pack.speaking.length)fail('post-import Speaking count mismatch');
   if(post.expressions.length!==d.expressions.length+pack.expressions.length)fail('post-import expression count mismatch');
+try{
+  for(const p of files)fs.writeFileSync(path.join(root,p),candidate[p]);
   console.log('\nIMPORT SUCCESS');
   console.log(`Article #${a.n} added; dynamic integrity, syntax and post-import checks passed.`);
 }catch(err){
   for(const p of files)fs.writeFileSync(path.join(root,p),before[p]);
   console.error('\nIMPORT FAILED — rolled back all data files.');
   throw err;
+}
+
+} finally {
+  if(lock!==undefined){fs.closeSync(lock);fs.unlinkSync(lockPath);}
 }
