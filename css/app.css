@@ -236,3 +236,6 @@ html[data-theme="dark"] .tabs{background:#141516f5!important;border-color:#30313
 @media(prefers-color-scheme:dark){html:not([data-theme]) .tabs{background:#141516f5!important;border-color:#303132}html:not([data-theme]) .nav.active{color:#dcc397}}
 @media(max-width:540px){.parallelRow{grid-template-columns:1fr;gap:0}.parallelRow>div+div{border-left:2px solid var(--night-line);padding-left:12px}.reader h2{font-size:29px}.lookup{bottom:max(12px,env(safe-area-inset-bottom))}}
 .readerTop{position:sticky;top:-18px;z-index:3;background:var(--night-bg);padding:8px 0}.readerModes{top:42px}
+
+/* Keyboard lookup stays visually quiet until a word receives keyboard focus. */
+.lookupToken{scroll-margin-block-start:140px}.lookupToken:focus-visible{outline:2px solid #a17c43;outline-offset:2px;background:#b89c6b30}

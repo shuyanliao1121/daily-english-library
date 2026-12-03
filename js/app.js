@@ -4,7 +4,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 function readStore(key){try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
 function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));$('storageNotice').remove?.();}catch{ /* Reading and in-memory favorites remain usable when storage is blocked. */ }}
 let saved=readStore('del-saved'),savedArticles=readStore('del-saved-articles'),progress=readStore('del-reader-v7');
-let currentType='all',currentSpeakingType='all',currentArticle=null,readerMode='lumen',onlySaved=false,saveTimer,previousFocus;
+let currentType='all',currentSpeakingType='all',currentArticle=null,readerMode='lumen',onlySaved=false,saveTimer,previousFocus,lookupTrigger;
 function show(id){
   if(['words','ideas','expressions'].includes(id)){setLibrary(id);id='library';}
   if(!['articles','library'].includes(id))return;
@@ -48,7 +48,7 @@ function wordMarkup(text){
   const terms=[...new Set(dictionary().map(w=>w.w).filter(w=>/^[a-z][a-z '-]*[a-z]$/i.test(w)&&w.includes(' ')))].sort((a,b)=>b.length-a.length);
   const regex=new RegExp('\\b(?:'+terms.map(regexEscape).concat("[a-zA-Z]+(?:['’][a-zA-Z]+)*").join('|')+')\\b','gi');
   let output='',last=0;
-  for(const m of text.matchAll(regex)){output+=esc(text.slice(last,m.index))+`<button class="lookupToken" data-action="lookup" data-word="${esc(m[0])}" tabindex="-1">${esc(m[0])}</button>`;last=m.index+m[0].length;}
+  for(const m of text.matchAll(regex)){output+=esc(text.slice(last,m.index))+`<button type="button" class="lookupToken" data-action="lookup" data-word="${esc(m[0])}" aria-haspopup="dialog" aria-controls="lookup">${esc(m[0])}</button>`;last=m.index+m[0].length;}
   return output+esc(text.slice(last));
 }
 function legacyBody(full){
@@ -68,7 +68,7 @@ function renderReader(){
       return `<div data-paragraph="${esc(p.id)}">${p.extension?'<span class="small">Umbra · 拓展</span>':''}${paragraphMarkup(p)}</div>`;
     }).join('')+'</div>';
   }else body=full?`<span class="archiveBadge">✓ Historical English text imported</span><div class="articleBody">${legacyBody(full)}</div>`:`<div class="note">${currentArticle===1?'#1 的标题和课程标签已经归档，但我们还没有找到它的历史全文，所以暂时不伪造原文。找到后可以直接补进来。':'这篇文章目前保存的是课程索引和核心观点，历史全文还没有正式搬入。'}</div>`;
-  $('readerContent').innerHTML=`<div class="eyebrow" style="margin-top:28px">Daily English Article · #${a.n}</div><h2>${esc(a.title)}</h2><span class="pill">${esc(a.cat)}</span><span class="pill">${esc(a.framework)}</span><p class="idea"><b>Core idea:</b> ${esc(a.idea)}</p><h3 class="sectionTitle">English Article</h3><p class="small">点击正文单词查词，也可输入词组：<input id="lookupQuery" aria-label="Word or phrase" placeholder="Word or phrase"><button class="ghost" data-action="lookup-query">查词</button></p>${body}${archivedSummaries[a.n]?`<h3 class="sectionTitle">中文概要</h3><div class="note">${esc(archivedSummaries[a.n])}</div>`:''}`;
+  $('readerContent').innerHTML=`<div class="eyebrow" style="margin-top:28px">Daily English Article · #${a.n}</div><h2>${esc(a.title)}</h2><span class="pill">${esc(a.cat)}</span><span class="pill">${esc(a.framework)}</span><p class="idea"><b>Core idea:</b> ${esc(a.idea)}</p><h3 class="sectionTitle">English Article</h3><p class="small">点击或 Tab 聚焦正文单词，按 Enter / 空格查词。Esc 关闭释义后返回原词。也可输入词组：<input id="lookupQuery" aria-label="Word or phrase" placeholder="Word or phrase"><button class="ghost" data-action="lookup-query">查词</button></p>${body}${archivedSummaries[a.n]?`<h3 class="sectionTitle">中文概要</h3><div class="note">${esc(archivedSummaries[a.n])}</div>`:''}`;
 }
 function capturePosition(){
   const top=$('reader').getBoundingClientRect().top;
@@ -89,17 +89,25 @@ function openArticle(n){
   savePosition();previousFocus=document.activeElement;currentArticle=n;
   const stored=progress[n];readerMode=article().reading&&['lumen','umbra','compare'].includes(stored?.mode)?stored.mode:'lumen';
   $('reader').classList.remove('hidden');document.body.style.overflow='hidden';$('saveArticle').textContent=savedArticles[n]?'★ Saved':'☆ Save';
-  closeLookup();renderReader();$('reader').scrollTop=0;$('closeReader').focus();requestAnimationFrame(()=>{if(currentArticle===n)restorePosition(stored);});
+  closeLookup(false);renderReader();$('reader').scrollTop=0;$('closeReader').focus();requestAnimationFrame(()=>{if(currentArticle===n)restorePosition(stored);});
 }
-function setReaderMode(mode){if(!article()?.reading||!['lumen','umbra','compare'].includes(mode))return;const position=capturePosition();readerMode=mode;closeLookup();renderReader();restorePosition(position);savePosition();}
-function closeArticle(){savePosition();closeLookup();$('reader').classList.add('hidden');document.body.style.overflow='';currentArticle=null;previousFocus?.focus?.();}
+function setReaderMode(mode){if(!article()?.reading||!['lumen','umbra','compare'].includes(mode))return;const position=capturePosition();readerMode=mode;closeLookup(false);renderReader();restorePosition(position);savePosition();}
+function closeArticle(){savePosition();closeLookup(false);$('reader').classList.add('hidden');document.body.style.overflow='';currentArticle=null;previousFocus?.focus?.();}
 function toggleArticleSave(){if(currentArticle===null)return;savedArticles[currentArticle]=!savedArticles[currentArticle];store('del-saved-articles',savedArticles);$('saveArticle').textContent=savedArticles[currentArticle]?'★ Saved':'☆ Save';renderArticles();}
-function closeLookup(){$('lookup').classList.add('hidden');}
-function lookupWord(query){
+function closeLookup(returnFocus=true){
+  $('lookup').classList.add('hidden');
+  if(returnFocus&&lookupTrigger?.isConnected)lookupTrigger.focus({preventScroll:true});
+  lookupTrigger=null;
+}
+function lookupWord(query,trigger){
   const normalized=query.trim().toLowerCase().replace(/’/g,"'");if(!normalized)return;
+  const popupHadFocus=$('lookup').contains(document.activeElement);
+  if(trigger)lookupTrigger=trigger;
   const list=dictionary();const w=list.find(w=>w.w.toLowerCase()===normalized)||list.find(w=>w.w.toLowerCase()===normalized.replace(/s$/,''));
   $('lookupContent').innerHTML=w?`<h3>${esc(w.w)}</h3><p>${esc(w.zh)}</p><p class="example">${esc(w.ex)}</p><p class="small">${esc(w.src)} · ${label(w.type)}</p><button class="ghost" data-action="word-save" data-word="${esc(w.w)}">${saved[w.w]?'★ Saved':'☆ Save word'}</button>`:`<h3>${esc(query)}</h3><p>现有词库暂无释义。可尝试原形或完整词组。</p>`;
   $('lookup').classList.remove('hidden');
+  if(trigger)$('lookup').querySelector('button').focus({preventScroll:true});
+  else if(popupHadFocus)$('lookupContent').querySelector('button')?.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
@@ -108,16 +116,16 @@ document.addEventListener('click',e=>{
   if(action==='word-save')toggleSave(b.dataset.word);
   if(action==='answer')toggleAnswer(Number(b.dataset.number));
   if(action==='mode')setReaderMode(b.dataset.mode);
-  if(action==='lookup')lookupWord(b.dataset.word);
-  if(action==='lookup-query')lookupWord($('lookupQuery').value);
+  if(action==='lookup')lookupWord(b.dataset.word,b);
+  if(action==='lookup-query')lookupWord($('lookupQuery').value,$('lookupQuery'));
 });
 $('reader').addEventListener('scroll',()=>{clearTimeout(saveTimer);saveTimer=setTimeout(savePosition,150);},{passive:true});
 window.addEventListener('pagehide',savePosition);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePosition();});
 document.addEventListener('keydown',e=>{
   if(currentArticle===null)return;
-  if(e.key==='Escape'){if(!$('lookup').classList.contains('hidden'))closeLookup();else closeArticle();}
-  if(e.key==='Enter'&&e.target.id==='lookupQuery'){e.preventDefault();lookupWord(e.target.value);}
+  if(e.key==='Escape'){e.preventDefault();if(!$('lookup').classList.contains('hidden'))closeLookup();else closeArticle();}
+  if(e.key==='Enter'&&e.target.id==='lookupQuery'){e.preventDefault();lookupWord(e.target.value,e.target);}
   if(e.key==='Tab'){
     const buttons=[...$('reader').querySelectorAll('button,input')].filter(b=>b.tabIndex>=0&&b.getClientRects().length);
     const first=buttons[0],last=buttons.at(-1);

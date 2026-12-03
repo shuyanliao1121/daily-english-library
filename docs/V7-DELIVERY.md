@@ -18,7 +18,7 @@ Development branch: `feat/v7-dual-reading-library`. Base main: `c713dba`, refres
 
 61 indexes, 60 original bodies, 60 Chinese summaries, 557 words, 86 Speaking Cards and 86 Expressions are preserved. #1 still has its original missing-text notice. `git diff main -- data imports` is empty.
 
-17 automated script/import tests passed; 42 real Edge engine checks passed at desktop and mobile sizes, including touch emulation. See REGRESSION.md for exact commands and the distinction between browser checks and the DOM model. Browser screenshots were visually inspected. The browser fixture temporarily serves a synthetic next issue (currently #62); it is absent from production files.
+23 automated script/import tests passed (the original 17 plus 6 Schema consistency tests); 98 real Edge engine checks passed at desktop and mobile sizes, including touch emulation. See REGRESSION.md for exact commands and the distinction between browser checks and the DOM model. Browser screenshots were visually inspected. The browser fixture temporarily serves a synthetic next issue (currently #62); it is absent from production files.
 
 ## Risks and unverified items
 
@@ -32,10 +32,18 @@ Development branch: `feat/v7-dual-reading-library`. Base main: `c713dba`, refres
 
 ## Rollback
 
-Before merge, close the PR or stop using this branch; main is untouched. The implementation has three separate stage commits: import/contract, reader/Library, validation/documentation.
+Before merge, close the PR or stop using this branch; main is untouched. The initial implementation has three separate stage commits: import/contract, reader/Library, validation/documentation.
 
-After a future merge, use a new rollback branch and revert the PR's merge commit (`git revert -m 1 <merge-sha>`), or revert the three stage commits in reverse order if merged without a merge commit. Do not reset main or force-push. Review the rollback before merging. Keep later real `data/` and `imports/` changes; this PR has no data edits to reverse.
+After a future merge, use a new rollback branch and revert the PR's merge commit (`git revert -m 1 <merge-sha>`), or revert the stage commits and subsequent follow-up commits in reverse order if merged without a merge commit. Do not reset main or force-push. Review the rollback before merging. Keep later real `data/` and `imports/` changes; this PR has no data edits to reverse.
 
 Do not clear localStorage: v6/v7 share the same favorite keys. The additional `del-reader-v7` key is harmless to the old app and can remain. The original `del-word-states` key was untouched, so the previous app can still read it. Rollback must not delete favorite data.
+
+## Schema and keyboard follow-up
+
+The existing PR now also includes shared structural validation using the published JSON Schema and pinned Ajv 8.20.0 as a Node tooling dev dependency. `package.json`/`package-lock.json`, `scripts/validate-pack.mjs`, `tests/import-harness.mjs` and `tests/schema-consistency.test.mjs` were added; the import/regression workflows install tooling with `npm ci --ignore-scripts`. Browser scripts have no npm dependency. Semantics remain in the CLI. v1 may omit reading but may not supply null; Lumen may not declare extension. Both rules are now consistent in Schema and CLI.
+
+Body word buttons now participate in normal Tab order and retain native Enter/Space activation. Focus styling appears only during keyboard use; lookup focuses its Close button, Escape restores the original word without scrolling, and modes/reader close clear obsolete lookup origins. These changes cover legacy, Lumen, Umbra and comparison. Pointer and touch behavior remain covered by the full browser regression.
+
+The follow-up changes `js/app.js`, `css/app.css`, schema/import validation, the import test harness, browser tests/artifacts, tooling manifests, workflows, README and verification/import/delivery documentation. Historical `data/` and `imports/` remain unchanged, as do GitHub Pages settings. Physical phones and screen readers remain unverified.
 
 No automatic merge, production deployment or scheduled publishing has been performed.

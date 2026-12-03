@@ -1,3 +1,4 @@
-v7: node --test tests/regression.test.mjs tests/import.test.mjs — 17 pass, 0 fail.
-Real Edge engine: node tests/browser.mjs — 42 checks pass (desktop + mobile touch emulation).
-See REGRESSION.md and tests/artifacts/results.json for method and limits.
+npm ci --ignore-scripts: lockfile installation passed (lifecycle scripts disabled).
+npm test: 23 passed, 0 failed; includes all original 17 plus 6 Schema/CLI consistency tests.
+node tests/browser.mjs: 98 real Edge engine checks passed; desktop plus mobile touch/keyboard emulation.
+Historical data and imports unchanged. See REGRESSION.md and tests/artifacts/results.json for limits.

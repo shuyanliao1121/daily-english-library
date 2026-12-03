@@ -12,7 +12,7 @@ const edge=process.env.EDGE_PATH||'C:/Program Files (x86)/Microsoft/Edge/Applica
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'del-v7-edge-'));
 const artifact=path.join(root,'tests/artifacts');fs.mkdirSync(artifact,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const long='TEST ONLY attention is limited. A concrete plan helps us choose where to begin. '.repeat(12);
+const long='TEST ONLY cognitive load matters and attention is limited. A concrete plan helps us choose where to begin. '.repeat(12);
 const reading={lumen:Array.from({length:8},(_,i)=>({id:'p'+i,text:long})),umbra:Array.from({length:8},(_,i)=>[{id:'p'+i,text:long.repeat(2)},...(i===3?[{id:'extra',text:'TEST ONLY deeper analysis. '+long,extension:true}]:[])]).flat()};
 const fixture=`articles.push({n:Math.max(...articles.map(a=>a.n))+1,title:'TEST ONLY dual reading',cat:'Test',framework:'Test',idea:'TEST ONLY',reading:${JSON.stringify(reading)}});archivedArticles[articles.at(-1).n]='TEST ONLY original';archivedSummaries[articles.at(-1).n]='测试专用概要';`;
 const server=http.createServer((req,res)=>{
@@ -32,8 +32,38 @@ function call(method,params={}){return new Promise((resolve,reject)=>{const n=++
 async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 async function waitFor(expression){for(let i=0;i<80;i++){if(await evaluate(expression))return;await sleep(75);}throw new Error('waitFor '+expression);}
 async function click(selector){const rect=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});let r=e.getBoundingClientRect();if(r.y<0||r.bottom>innerHeight){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect();}return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);if(useTouch){await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[rect]});await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...rect});await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...rect});}}
+async function key(name,shift=false){
+ const info={Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Space:[' ','Space',32],Escape:['Escape','Escape',27]}[name];
+ for(const type of ['keyDown','keyUp'])await call('Input.dispatchKeyEvent',{type,key:info[0],code:info[1],windowsVirtualKeyCode:info[2],nativeVirtualKeyCode:info[2],modifiers:shift?8:0,...(type==='keyDown'&&['Enter','Space'].includes(name)?{text:name==='Enter'?'\r':' ',unmodifiedText:name==='Enter'?'\r':' '}:{})});
+}
+async function keyboardLookup(name){
+ await evaluate(`(()=>{const modes=[...document.querySelectorAll('[data-action="mode"]')];const before=modes.at(-1)||document.querySelector('[data-action="lookup-query"]');before.focus({preventScroll:true});})()`);
+ await key('Tab');
+ await check(name+' Tab reaches first body word',"document.activeElement===document.querySelector('.articleBody .lookupToken')&&document.activeElement.tabIndex===0");
+ await evaluate("window.__wordTrigger=document.activeElement;window.__readerScroll=document.querySelector('#reader').scrollTop;");
+ await key('Enter');
+ await check(name+' Enter opens lookup and focuses close',"!document.querySelector('#lookup').classList.contains('hidden')&&document.activeElement===document.querySelector('#lookup>button')");
+ await key('Escape');
+ await check(name+' Escape restores original word and keyboard focus indicator',"document.activeElement===__wordTrigger&&document.querySelector('#lookup').classList.contains('hidden')&&getComputedStyle(__wordTrigger).outlineStyle!=='none'");
+ if(name.endsWith(' lumen'))fs.writeFileSync(path.join(artifact,name.split(' ')[0]+'-keyboard.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ await key('Space');
+ await check(name+' Space opens lookup without scrolling reader',"!document.querySelector('#lookup').classList.contains('hidden')&&Math.abs(document.querySelector('#reader').scrollTop-__readerScroll)<4");
+ await key('Escape');await key('Tab');
+ await check(name+' Tab continues to next word',"document.activeElement!==__wordTrigger&&document.activeElement.matches('.lookupToken')");
+ await key('Tab',true);
+ await check(name+' Shift Tab returns to original word',"document.activeElement===__wordTrigger");
+ const knownIndex=await evaluate(`(()=>{const tokens=[...document.querySelectorAll('.articleBody .lookupToken')];window.__knownWord=tokens.find(b=>dictionary().some(w=>w.w.toLowerCase()===b.dataset.word.toLowerCase()));return tokens.indexOf(__knownWord);})()`);
+ assert.ok(knownIndex>=0&&knownIndex<1000,'test body has a known vocabulary entry');
+ for(let i=0;i<knownIndex;i++)await key('Tab');
+ await key('Enter');
+ await check(name+' keyboard lookup shows existing definition',"document.querySelector('#lookupContent').textContent.includes(dictionary().find(w=>w.w.toLowerCase()===__knownWord.dataset.word.toLowerCase()).zh)&&!document.querySelector('#lookup').classList.contains('hidden')");
+ await key('Escape');
+
+ // Restore the toolbar for the original pointer/touch checks that follow.
+ await evaluate("document.querySelector('#closeReader').focus({preventScroll:true});");
+}
 async function type(selector,value){await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}));})()`);}
-async function check(name,expression){const ok=await evaluate(expression);if(!ok)console.log('DIAGNOSTIC',await evaluate("JSON.stringify({position:typeof capturePosition==='function'?capturePosition():null,stored:typeof currentArticle!=='undefined'?progress[currentArticle]:null,before:window.__position})"));assert.ok(ok,name);checks.push(name);console.log('PASS '+name);}
+async function check(name,expression){const ok=await evaluate(expression);if(!ok)console.log('DIAGNOSTIC',await evaluate("JSON.stringify({position:typeof capturePosition==='function'?capturePosition():null,stored:typeof currentArticle!=='undefined'?progress[currentArticle]:null,before:window.__position,active:document.activeElement?.outerHTML,popupHidden:document.querySelector('#lookup')?.className})"));if(!ok)console.log('RUNTIME ERRORS',JSON.stringify(errors));assert.ok(ok,name);checks.push(name);console.log('PASS '+name);}
 try{
  const active=path.join(profile,'DevToolsActivePort');
  for(let i=0;i<120&&!fs.existsSync(active);i++)await sleep(100);
@@ -53,9 +83,11 @@ try{
   await check(name+' no page overflow',"document.documentElement.scrollWidth<=innerWidth");
   await check(name+' 61 history readers and exact body/summary text',`(()=>{for(const a of articles.filter(a=>a.n<=61)){openArticle(a.n);const r=document.querySelector('#readerContent');if(a.n===1){if(!r.textContent.includes('还没有找到'))return false;}else{const d=document.createElement('div');d.innerHTML=formatArticleBody(archivedArticles[a.n]);if(r.querySelector('.articleBody').textContent!==d.textContent)return false;if(!r.textContent.includes(archivedSummaries[a.n]))return false;}if(r.querySelector('[data-action="mode"]'))return false;closeArticle();}return true;})()`);
   await type('#articleSearch','Why Index Funds');await check(name+' article search',"document.querySelectorAll('#articleList .card').length===1");
-  await click('#articleList [data-action="article"]');await check(name+' old article favorite',"document.querySelector('#saveArticle').textContent==='★ Saved'");await evaluate("document.querySelector('#reader').scrollTop=600;savePosition();window.__legacy=capturePosition();");await click('#closeReader');await click('#articleList [data-action="article"]');await sleep(100);await check(name+' legacy reading position',"capturePosition().id===__legacy.id&&Math.abs(capturePosition().offset-__legacy.offset)<4");await click('#closeReader');
+  await click('#articleList [data-action="article"]');await check(name+' old article favorite',"document.querySelector('#saveArticle').textContent==='★ Saved'");await evaluate("document.querySelector('#reader').scrollTop=600;savePosition();window.__legacy=capturePosition();");await click('#closeReader');await click('#articleList [data-action="article"]');await sleep(100);await check(name+' legacy reading position',"capturePosition().id===__legacy.id&&Math.abs(capturePosition().offset-__legacy.offset)<4");await keyboardLookup(name+' legacy');await click('#closeReader');
   await type('#articleSearch','TEST ONLY dual');await click('#articleList [data-action="article"]');await waitFor("article()?.title==='TEST ONLY dual reading'");
   await check(name+' default Lumen',"readerMode==='lumen'&&!document.querySelector('[data-paragraph=extra]')");
+  for(const mode of ['lumen','umbra','compare']){await evaluate(`setReaderMode('${mode}')`);await keyboardLookup(name+' '+mode);}
+  await evaluate("setReaderMode('lumen')");
   await click('[data-action="lookup"][data-word="attention"]');await check(name+' click dictionary',"!document.querySelector('#lookup').classList.contains('hidden')&&document.querySelector('#lookupContent').textContent.includes('attention')");await click('#lookup>button');
   await type('#lookupQuery','cognitive load');await click('[data-action="lookup-query"]');await click('#lookupContent [data-action="word-save"]');await check(name+' word favorite',"JSON.parse(localStorage.getItem('del-saved'))['cognitive load']===true");await click('#lookup>button');
   // Put p3 at a known viewport offset, then click the sticky mode control.
