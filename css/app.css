@@ -223,3 +223,16 @@ html:not([data-theme]) .reader .note,html:not([data-theme]) .reader .framework{b
 html:not([data-theme]) .reader .placeholder{color:#aaa59c!important;border-left-color:#665d50!important}
 html:not([data-theme]) .reader .archiveBadge{background:#202822!important;color:#aebdab!important}
 }
+/* v7 controls extend the existing card and Reading Lamp palette. */
+.articleLink{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:2px solid #a17c43;outline-offset:3px}
+.articleBody{overflow-wrap:anywhere}.lookupToken{display:inline;border:0;padding:0;background:transparent;color:inherit;font:inherit;line-height:inherit;border-radius:2px}.lookupToken:hover{background:#b89c6b30}
+.readerModes{position:sticky;top:-18px;background:var(--night-bg);z-index:1;padding:12px 0;flex-wrap:wrap}
+.parallelRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;border-top:1px solid var(--night-line);padding-top:16px;margin-top:12px}.parallelRow>div{min-width:0}
+.lookup{position:fixed;z-index:30;bottom:16px;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 24px));max-height:45dvh;overflow:auto;box-shadow:0 8px 32px #0003;margin:0;padding:16px}.lookup h3{margin:10px 0}.lookup>button{float:right}
+#lookupQuery{max-width:60%;font:inherit;padding:9px;border:1px solid var(--night-line);border-radius:10px;background:var(--night-card);color:var(--night-text)}
+.readerTop{gap:12px}.readerTop button{min-height:44px}.readerModes button,.lookup button{min-height:44px}
+html[data-theme="dark"] .tabs{background:#141516f5!important;border-color:#303132}html[data-theme="dark"] .nav.active{color:#dcc397}
+@media(prefers-color-scheme:dark){html:not([data-theme]) .tabs{background:#141516f5!important;border-color:#303132}html:not([data-theme]) .nav.active{color:#dcc397}}
+@media(max-width:540px){.parallelRow{grid-template-columns:1fr;gap:0}.parallelRow>div+div{border-left:2px solid var(--night-line);padding-left:12px}.reader h2{font-size:29px}.lookup{bottom:max(12px,env(safe-area-inset-bottom))}}
+.readerTop{position:sticky;top:-18px;z-index:3;background:var(--night-bg);padding:8px 0}.readerModes{top:42px}

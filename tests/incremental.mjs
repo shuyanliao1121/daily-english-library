@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import * as fixture from './fixture-37.mjs';
+import * as fixture from './fixture-62.mjs';
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const updates={
- 'data/articles.js':`\n// TEST ONLY — Article 37\narticles.push(${JSON.stringify(fixture.article)});\narchivedArticles[37]=${JSON.stringify(fixture.body)};\narchivedSummaries[37]=${JSON.stringify(fixture.summary)};\n`,
- 'data/words.js':`\n// TEST ONLY — Article 37\nwords.push(${JSON.stringify(fixture.word)});\n`,
- 'data/speaking.js':`\n// TEST ONLY — Article 37\nspeakingCards.push(${JSON.stringify(fixture.speaking)});\n`
+ 'data/articles.js':`\n// TEST ONLY — Article 62\narticles.push(${JSON.stringify(fixture.article)});\narchivedArticles[62]=${JSON.stringify(fixture.body)};\narchivedSummaries[62]=${JSON.stringify(fixture.summary)};\n`,
+ 'data/words.js':`\n// TEST ONLY — Article 62\nwords.push(${JSON.stringify(fixture.word)});\n`,
+ 'data/speaking.js':`\n// TEST ONLY — Article 62\nspeakingCards.push(${JSON.stringify(fixture.speaking)});\n`
 };
 export function createIncrementalCopy(destination){
  fs.mkdirSync(destination,{recursive:true});
