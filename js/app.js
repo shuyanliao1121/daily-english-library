@@ -1,26 +1,141 @@
-let states=JSON.parse(localStorage.getItem("del-word-states")||"{}"),saved=JSON.parse(localStorage.getItem("del-saved")||"{}"),savedArticles=JSON.parse(localStorage.getItem("del-saved-articles")||"{}"),currentType="all",currentSpeakingType="all",currentArticle=null;
-function show(id){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.id===id));scrollTo(0,0)}
-function renderArticles(){let q=(articleSearch.value||"").toLowerCase();articleList.innerHTML=articles.filter(a=>JSON.stringify(a).toLowerCase().includes(q)).slice().reverse().map(a=>`<div class="card" onclick="openArticle(${a.n})"><div class="meta">#${a.n} · ${a.cat} · ${a.framework}</div><h3>${a.title}</h3><p class="idea">${a.idea}</p></div>`).join("")}
-function setType(t,b){currentType=t;b.parentElement.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderWords()}
-function label(t){return t==="academic"?"Academic / Technical":t==="proper"?"Proper Noun":"Vocabulary"}
-function cycle(w){let order=["new","fuzzy","known"],v=states[w]||"new";states[w]=order[(order.indexOf(v)+1)%3];localStorage.setItem("del-word-states",JSON.stringify(states));renderWords()}
-function stateText(w){return states[w]==="known"?"✓ 认识":states[w]==="fuzzy"?"~ 模糊":"? 不认识"}
-function toggleSave(w){saved[w]=!saved[w];localStorage.setItem("del-saved",JSON.stringify(saved));renderWords()}
-function renderWords(){let q=(wordSearch.value||"").toLowerCase();wordList.innerHTML=words.filter(x=>(currentType==="all"||x.type===currentType||(currentType==="saved"&&saved[x.w]))&&(x.w+x.zh+x.ex).toLowerCase().includes(q)).map(x=>`<div class="card"><div class="type">${label(x.type)} · ${x.src}</div><div class="wordline"><div><div class="word">${x.w}</div><div class="zh">${x.zh}</div></div><button class="ghost" onclick='toggleSave(${JSON.stringify(x.w)})'>${saved[x.w]?"★":"☆"}</button></div><p class="example">${x.ex}</p><button class="ghost" onclick='cycle(${JSON.stringify(x.w)})'>${stateText(x.w)}</button></div>`).join("")}
-function setSpeakingType(t,b){currentSpeakingType=t;b.parentElement.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderSpeaking()}
-function toggleAnswer(i){document.getElementById("answer-"+i).classList.toggle("hidden");let b=document.getElementById("reveal-"+i);b.textContent=document.getElementById("answer-"+i).classList.contains("hidden")?"Reveal answer ↓":"Hide answer ↑"}
-function renderSpeaking(){speakingList.innerHTML=speakingCards.filter(x=>currentSpeakingType==="all"||x.cat===currentSpeakingType).map((x,i)=>`<div class="card speaking-card"><div class="meta">${x.src} · ${x.cat}</div><div class="question">${x.q}</div><div class="framework"><b>Framework:</b> ${x.framework}</div><button id="reveal-${i}" class="ghost reveal" onclick="toggleAnswer(${i})">Reveal answer ↓</button><div id="answer-${i}" class="answer hidden"><div class="eyebrow">Full response</div><p>${x.answer}</p><div class="eyebrow">Reusable expressions</div>${x.expr.map(e=>`<div class="expression">${e}</div>`).join("")}<div class="related">Related article · ${x.src}</div></div></div>`).join("")}
-function renderExpr(){exprList.innerHTML=expressions.map(x=>`<div class="card"><div class="meta">${x[1]}</div><h3>${x[0]}</h3></div>`).join("")}
-function formatArticleBody(full){if(/<p[\s>]/i.test(full))return full;return full.trim().split(/\n\s*\n/).map(p=>`<p>${p.trim()}</p>`).join("")}
-function openArticle(n){let a=articles.find(x=>x.n===n);currentArticle=n;reader.classList.remove("hidden");document.body.style.overflow="hidden";saveArticle.textContent=savedArticles[n]?"★ Saved":"☆ Save";let full=archivedArticles[String(n)];let status=full?`<span class="archiveBadge">✓ Historical English text imported</span>`:(n===1?`<div class="note">#1 的标题和课程标签已经归档，但我们还没有找到它的历史全文，所以暂时不伪造原文。找到后可以直接补进来。</div>`:`<div class="note">这篇文章目前保存的是课程索引和核心观点，历史全文还没有正式搬入。</div>`);readerContent.innerHTML=`<div class="eyebrow" style="margin-top:28px">Daily English Article · #${a.n}</div><h2>${a.title}</h2><span class="pill">${a.cat}</span><span class="pill">${a.framework}</span><p class="idea"><b>Core idea:</b> ${a.idea}</p>${status}<h3 class="sectionTitle">English Article</h3>${full?`<div class="articleBody" style="font-size:16.5px">${formatArticleBody(full)}</div>`:`<p class="placeholder">Full archived text not imported yet.</p>`}${archivedSummaries[String(n)]?`<h3 class="sectionTitle">中文概要</h3><div class="note">${archivedSummaries[String(n)]}</div>`:""}`}
-function closeArticle(){reader.classList.add("hidden");document.body.style.overflow="";currentArticle=null}
-function toggleArticleSave(){if(!currentArticle)return;savedArticles[currentArticle]=!savedArticles[currentArticle];localStorage.setItem("del-saved-articles",JSON.stringify(savedArticles));saveArticle.textContent=savedArticles[currentArticle]?"★ Saved":"☆ Save"}
-function randomReview(){let p=[...articles.map(x=>({t:"#"+x.n+" · "+x.framework,v:x.idea})),...speakingCards.map(x=>({t:x.src+" · Speaking Question",v:x.q}))];let x=p[Math.floor(Math.random()*p.length)];randomTitle.textContent=x.t;randomText.textContent=x.v}
-document.getElementById('articleCount').textContent=articles.length;
-document.getElementById('wordCount').textContent=words.length;
-document.getElementById('speakingCount').textContent=speakingCards.length;
-document.getElementById('archiveDescription').textContent=articles.length+' articles · '+Object.keys(archivedArticles).length+' full texts · '+Object.keys(archivedSummaries).length+' Chinese summaries';
+// Content is escaped before markup generation. Dynamic actions use data attributes.
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function readStore(key){try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));$('storageNotice').remove?.();}catch{ /* Reading and in-memory favorites remain usable when storage is blocked. */ }}
+let saved=readStore('del-saved'),savedArticles=readStore('del-saved-articles'),progress=readStore('del-reader-v7');
+let currentType='all',currentSpeakingType='all',currentArticle=null,readerMode='lumen',onlySaved=false,saveTimer,previousFocus,lookupTrigger;
+function show(id){
+  if(['words','ideas','expressions'].includes(id)){setLibrary(id);id='library';}
+  if(!['articles','library'].includes(id))return;
+  document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('hidden',x.id!==id));
+  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.id===id));scrollTo(0,0);
+}
+function setLibrary(id){
+  for(const p of ['words','ideas','expressions'])$(p).classList.toggle('hidden',p!==id);
+  document.querySelectorAll('[data-panel]').forEach(b=>{b.classList.toggle('active',b.dataset.panel===id);b.setAttribute('aria-pressed',String(b.dataset.panel===id));});
+}
+const empty='<p class="small">No matching results.</p>';
+function renderArticles(){
+  const q=$('articleSearch').value.toLowerCase().trim();
+  $('articleList').innerHTML=articles.filter(a=>(!onlySaved||savedArticles[a.n])&&JSON.stringify(a).toLowerCase().includes(q)).slice().reverse().map(a=>`<div class="card"><div class="meta">#${a.n} · ${esc(a.cat)} · ${esc(a.framework)}</div><h3><button class="articleLink" data-action="article" data-number="${a.n}">${esc(a.title)}</button></h3><p class="idea">${esc(a.idea)}</p>${savedArticles[a.n]?'<span class="small">★ Saved</span>':''}</div>`).join('')||empty;
+}
+function toggleArticleFilter(){onlySaved=!onlySaved;$('articleSavedFilter').setAttribute('aria-pressed',String(onlySaved));$('articleSavedFilter').textContent=onlySaved?'★ Saved articles':'☆ Saved articles';renderArticles();}
+function setType(t,b){currentType=t;b.parentElement.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderWords();}
+function label(t){return t==='academic'?'Academic / Technical':t==='proper'?'Proper Noun':'Vocabulary';}
+function toggleSave(w){saved[w]=!saved[w];store('del-saved',saved);renderWords();if(!$('lookup').classList.contains('hidden'))lookupWord(w);}
+function renderWords(){
+  const q=$('wordSearch').value.toLowerCase().trim();
+  $('wordList').innerHTML=words.filter(x=>(currentType==='all'||x.type===currentType||(currentType==='saved'&&saved[x.w]))&&(x.w+x.zh+x.ex+x.src).toLowerCase().includes(q)).map(x=>`<div class="card"><div class="type">${label(x.type)} · ${esc(x.src)}</div><div class="wordline"><div><div class="word">${esc(x.w)}</div><div class="zh">${esc(x.zh)}</div></div><button class="ghost" aria-label="Save ${esc(x.w)}" aria-pressed="${!!saved[x.w]}" data-action="word-save" data-word="${esc(x.w)}">${saved[x.w]?'★':'☆'}</button></div><p class="example">${esc(x.ex)}</p></div>`).join('')||empty;
+}
+function setSpeakingType(t,b){currentSpeakingType=t;b.parentElement.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));renderSpeaking();}
+function toggleAnswer(i){const hidden=$('answer-'+i).classList.toggle('hidden');$('reveal-'+i).textContent=hidden?'Reveal answer ↓':'Hide answer ↑';$('reveal-'+i).setAttribute('aria-expanded',String(!hidden));}
+function renderSpeaking(){
+  const q=$('speakingSearch').value.toLowerCase().trim();
+  $('speakingList').innerHTML=speakingCards.filter(x=>(currentSpeakingType==='all'||x.cat===currentSpeakingType)&&JSON.stringify(x).toLowerCase().includes(q)).map((x,i)=>`<div class="card speaking-card"><div class="meta">${esc(x.src)} · ${esc(x.cat)}</div><div class="question">${esc(x.q)}</div><div class="framework"><b>Framework:</b> ${esc(x.framework)}</div><button id="reveal-${i}" class="ghost reveal" data-action="answer" data-number="${i}" aria-expanded="false" aria-controls="answer-${i}">Reveal answer ↓</button><div id="answer-${i}" class="answer hidden"><div class="eyebrow">Full response</div><p>${esc(x.answer)}</p><div class="eyebrow">Reusable expressions</div>${x.expr.map(e=>`<div class="expression">${esc(e)}</div>`).join('')}<div class="related">Related article · ${esc(x.src)}</div></div></div>`).join('')||empty;
+}
+function renderExpr(){const q=$('expressionSearch').value.toLowerCase().trim();$('exprList').innerHTML=expressions.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="card"><div class="meta">${esc(x[1])}</div><h3>${esc(x[0])}</h3></div>`).join('')||empty;}
+// Preserve only the formatting tags actually used in the archive. Discard attributes;
+// every other character/tag is escaped. No imported content becomes active markup.
+function formatArticleBody(full){
+  const safe=esc(full).replace(/&lt;(\/?)(p|strong|em|b|i|br)\s*\/?&gt;/gi,(_,slash,tag)=>`<${slash}${tag.toLowerCase()}>`);
+  return /<p[\s>]/i.test(safe)?safe:safe.trim().split(/\n\s*\n/).map(p=>`<p>${p.trim()}</p>`).join('');
+}
+function article(){return articles.find(x=>x.n===currentArticle);}
+function dictionary(){return [...words.filter(w=>w.src==='#'+currentArticle),...words.filter(w=>w.src!=='#'+currentArticle)];}
+const regexEscape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function wordMarkup(text){
+  const terms=[...new Set(dictionary().map(w=>w.w).filter(w=>/^[a-z][a-z '-]*[a-z]$/i.test(w)&&w.includes(' ')))].sort((a,b)=>b.length-a.length);
+  const regex=new RegExp('\\b(?:'+terms.map(regexEscape).concat("[a-zA-Z]+(?:['’][a-zA-Z]+)*").join('|')+')\\b','gi');
+  let output='',last=0;
+  for(const m of text.matchAll(regex)){output+=esc(text.slice(last,m.index))+`<button type="button" class="lookupToken" data-action="lookup" data-word="${esc(m[0])}" aria-haspopup="dialog" aria-controls="lookup">${esc(m[0])}</button>`;last=m.index+m[0].length;}
+  return output+esc(text.slice(last));
+}
+function legacyBody(full){
+  // First sanitize, then tokenize text nodes only, preserving safe archive formatting.
+  let i=0;
+  return formatArticleBody(full).split(/(<[^>]+>)/g).map(part=>part.startsWith('<')?(part==='<p>'?`<p data-paragraph="legacy-${i++}">`:part):wordMarkup(part.replace(/&(?:amp|lt|gt|quot|#39);/g,e=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[e])))).join('');
+}
+function paragraphMarkup(p){return `<p>${wordMarkup(p.text)}</p>`;}
+function renderReader(){
+  const a=article(),full=archivedArticles[currentArticle],r=a.reading;
+  let body='';
+  if(r){
+    body=`<div class="filters readerModes" aria-label="Reading mode">${[['lumen','Lumen · 阳面'],['umbra','Umbra · 阴面'],['compare','段落对照']].map(([id,t])=>`<button class="filter ${readerMode===id?'active':''}" data-action="mode" data-mode="${id}" aria-pressed="${readerMode===id}">${t}</button>`).join('')}</div>`;
+    const list=readerMode==='lumen'?r.lumen:r.umbra;
+    body+='<div class="articleBody">'+list.map(p=>{
+      if(readerMode==='compare'){const l=r.lumen.find(x=>x.id===p.id);return `<div class="parallelRow" data-paragraph="${esc(p.id)}"><div><span class="small">Lumen</span>${l?paragraphMarkup(l):'<p class="small">此处为 Umbra 拓展</p>'}</div><div><span class="small">Umbra${p.extension?' · 拓展':''}</span>${paragraphMarkup(p)}</div></div>`;}
+      return `<div data-paragraph="${esc(p.id)}">${p.extension?'<span class="small">Umbra · 拓展</span>':''}${paragraphMarkup(p)}</div>`;
+    }).join('')+'</div>';
+  }else body=full?`<span class="archiveBadge">✓ Historical English text imported</span><div class="articleBody">${legacyBody(full)}</div>`:`<div class="note">${currentArticle===1?'#1 的标题和课程标签已经归档，但我们还没有找到它的历史全文，所以暂时不伪造原文。找到后可以直接补进来。':'这篇文章目前保存的是课程索引和核心观点，历史全文还没有正式搬入。'}</div>`;
+  $('readerContent').innerHTML=`<div class="eyebrow" style="margin-top:28px">Daily English Article · #${a.n}</div><h2>${esc(a.title)}</h2><span class="pill">${esc(a.cat)}</span><span class="pill">${esc(a.framework)}</span><p class="idea"><b>Core idea:</b> ${esc(a.idea)}</p><h3 class="sectionTitle">English Article</h3><p class="small">点击或 Tab 聚焦正文单词，按 Enter / 空格查词。Esc 关闭释义后返回原词。也可输入词组：<input id="lookupQuery" aria-label="Word or phrase" placeholder="Word or phrase"><button class="ghost" data-action="lookup-query">查词</button></p>${body}${archivedSummaries[a.n]?`<h3 class="sectionTitle">中文概要</h3><div class="note">${esc(archivedSummaries[a.n])}</div>`:''}`;
+}
+function capturePosition(){
+  const top=$('reader').getBoundingClientRect().top;
+  const ps=[...$('readerContent').querySelectorAll('[data-paragraph]')];
+  const p=ps.find(x=>x.getBoundingClientRect().bottom>top+20)||ps.at(-1);
+  return {mode:readerMode,id:p?.dataset.paragraph,offset:p?p.getBoundingClientRect().top-top:0,scroll:$('reader').scrollTop};
+}
+function savePosition(){clearTimeout(saveTimer);if(currentArticle!==null){progress[currentArticle]=capturePosition();store('del-reader-v7',progress);}}
+function restorePosition(position){
+  const rows=[...$('readerContent').querySelectorAll('[data-paragraph]')];
+  let p=rows.find(x=>x.dataset.paragraph===position?.id);
+  if(!p&&position?.id&&article()?.reading){const list=article().reading.umbra;const index=list.findIndex(x=>x.id===position.id);for(let i=index-1;i>=0&&!p;i--)p=rows.find(x=>x.dataset.paragraph===list[i].id);}
+  if(p){$('reader').scrollTop+=p.getBoundingClientRect().top-$('reader').getBoundingClientRect().top-(Number(position.offset)||0);}
+  else $('reader').scrollTop=Number(position?.scroll)||0;
+}
+function openArticle(n){
+  if(!articles.some(a=>a.n===n))return;
+  savePosition();previousFocus=document.activeElement;currentArticle=n;
+  const stored=progress[n];readerMode=article().reading&&['lumen','umbra','compare'].includes(stored?.mode)?stored.mode:'lumen';
+  $('reader').classList.remove('hidden');document.body.style.overflow='hidden';$('saveArticle').textContent=savedArticles[n]?'★ Saved':'☆ Save';
+  closeLookup(false);renderReader();$('reader').scrollTop=0;$('closeReader').focus();requestAnimationFrame(()=>{if(currentArticle===n)restorePosition(stored);});
+}
+function setReaderMode(mode){if(!article()?.reading||!['lumen','umbra','compare'].includes(mode))return;const position=capturePosition();readerMode=mode;closeLookup(false);renderReader();restorePosition(position);savePosition();}
+function closeArticle(){savePosition();closeLookup(false);$('reader').classList.add('hidden');document.body.style.overflow='';currentArticle=null;previousFocus?.focus?.();}
+function toggleArticleSave(){if(currentArticle===null)return;savedArticles[currentArticle]=!savedArticles[currentArticle];store('del-saved-articles',savedArticles);$('saveArticle').textContent=savedArticles[currentArticle]?'★ Saved':'☆ Save';renderArticles();}
+function closeLookup(returnFocus=true){
+  $('lookup').classList.add('hidden');
+  if(returnFocus&&lookupTrigger?.isConnected)lookupTrigger.focus({preventScroll:true});
+  lookupTrigger=null;
+}
+function lookupWord(query,trigger){
+  const normalized=query.trim().toLowerCase().replace(/’/g,"'");if(!normalized)return;
+  const popupHadFocus=$('lookup').contains(document.activeElement);
+  if(trigger)lookupTrigger=trigger;
+  const list=dictionary();const w=list.find(w=>w.w.toLowerCase()===normalized)||list.find(w=>w.w.toLowerCase()===normalized.replace(/s$/,''));
+  $('lookupContent').innerHTML=w?`<h3>${esc(w.w)}</h3><p>${esc(w.zh)}</p><p class="example">${esc(w.ex)}</p><p class="small">${esc(w.src)} · ${label(w.type)}</p><button class="ghost" data-action="word-save" data-word="${esc(w.w)}">${saved[w.w]?'★ Saved':'☆ Save word'}</button>`:`<h3>${esc(query)}</h3><p>现有词库暂无释义。可尝试原形或完整词组。</p>`;
+  $('lookup').classList.remove('hidden');
+  if(trigger)$('lookup').querySelector('button').focus({preventScroll:true});
+  else if(popupHadFocus)$('lookupContent').querySelector('button')?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]');if(!b)return;
+  const action=b.dataset.action;
+  if(action==='article')openArticle(Number(b.dataset.number));
+  if(action==='word-save')toggleSave(b.dataset.word);
+  if(action==='answer')toggleAnswer(Number(b.dataset.number));
+  if(action==='mode')setReaderMode(b.dataset.mode);
+  if(action==='lookup')lookupWord(b.dataset.word,b);
+  if(action==='lookup-query')lookupWord($('lookupQuery').value,$('lookupQuery'));
+});
+$('reader').addEventListener('scroll',()=>{clearTimeout(saveTimer);saveTimer=setTimeout(savePosition,150);},{passive:true});
+window.addEventListener('pagehide',savePosition);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePosition();});
+document.addEventListener('keydown',e=>{
+  if(currentArticle===null)return;
+  if(e.key==='Escape'){e.preventDefault();if(!$('lookup').classList.contains('hidden'))closeLookup();else closeArticle();}
+  if(e.key==='Enter'&&e.target.id==='lookupQuery'){e.preventDefault();lookupWord(e.target.value,e.target);}
+  if(e.key==='Tab'){
+    const buttons=[...$('reader').querySelectorAll('button,input')].filter(b=>b.tabIndex>=0&&b.getClientRects().length);
+    const first=buttons[0],last=buttons.at(-1);
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+  }
+});
+function setTheme(choice){if(!['auto','light','dark'].includes(choice))choice='auto';if(choice==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',choice);try{localStorage.setItem('readingTheme',choice);}catch{}document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===choice));}
+$('articleCount').textContent=articles.length;$('wordCount').textContent=words.length;$('speakingCount').textContent=speakingCards.length;
+$('archiveDescription').textContent=articles.length+' articles · '+Object.keys(archivedArticles).length+' full texts · '+Object.keys(archivedSummaries).length+' Chinese summaries';
 renderArticles();renderWords();renderSpeaking();renderExpr();
+try{setTheme(localStorage.getItem('readingTheme')||'auto');}catch{setTheme('auto');}
 
-function setTheme(choice){if(choice==='auto'){document.documentElement.removeAttribute('data-theme');}else{document.documentElement.setAttribute('data-theme',choice);}localStorage.setItem('readingTheme',choice);document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===choice));}
-(function(){setTheme(localStorage.getItem('readingTheme')||'auto');})();

@@ -1,1 +1,287 @@
-
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Daily English import v1 and v2",
+  "type": "object",
+  "properties": {
+    "version": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "articleNumber": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "article": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "framework": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "coreIdea": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "summaryZh": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "reading": {
+          "type": "object",
+          "properties": {
+            "lumen": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "extension": false
+                },
+                "required": [
+                  "id",
+                  "text"
+                ]
+              }
+            },
+            "umbra": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "extension": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "text"
+                ]
+              }
+            }
+          },
+          "required": [
+            "lumen",
+            "umbra"
+          ]
+        }
+      },
+      "required": [
+        "n",
+        "title",
+        "category",
+        "framework",
+        "coreIdea",
+        "body",
+        "summaryZh",
+        "themes"
+      ]
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "meaningZh": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "type": {
+            "enum": [
+              "vocab",
+              "academic",
+              "proper"
+            ]
+          },
+          "source": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "paragraphIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            }
+          }
+        },
+        "required": [
+          "word",
+          "meaningZh",
+          "example",
+          "type",
+          "source"
+        ]
+      }
+    },
+    "speaking": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "framework": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "response": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "source": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expressions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "required": [
+          "question",
+          "category",
+          "framework",
+          "response",
+          "source",
+          "expressions"
+        ]
+      }
+    },
+    "expressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "meaningZh": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "source": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "expression",
+          "source"
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "articleNumber",
+    "article",
+    "words",
+    "speaking",
+    "expressions"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "article": {
+            "required": [
+              "reading"
+            ],
+            "type": "object",
+            "properties": {
+              "reading": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}
