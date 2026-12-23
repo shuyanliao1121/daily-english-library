@@ -12,6 +12,8 @@ New dual articles open in Lumen by default. Readers can choose Umbra or paragrap
 
 Existing favorites continue to use `del-saved` and `del-saved-articles`. `del-word-states` remains untouched. Reading positions/modes use `del-reader-v7`; theme uses `readingTheme`. All storage remains specific to the same browser and origin. Changing the deployment domain does not transfer favorites.
 
+The [v7.1 historical pilot](docs/HISTORICAL-EDITORIAL-PILOT.md) adds three edited readings over nine original source IDs. The original versions remain accessible from the reader.
+
 Import instructions and a test-only format example: [docs/IMPORT-V7.md](docs/IMPORT-V7.md).
 
 ```sh

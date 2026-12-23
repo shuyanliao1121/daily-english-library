@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const edge=process.env.EDGE_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'del-v7-edge-'));
-const artifact=path.join(root,'tests/artifacts');fs.mkdirSync(artifact,{recursive:true});
+const artifact=process.env.DEL_ARTIFACT_DIR||path.join(root,'tests/artifacts');fs.mkdirSync(artifact,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const long='TEST ONLY cognitive load matters and attention is limited. A concrete plan helps us choose where to begin. '.repeat(12);
 const reading={lumen:Array.from({length:8},(_,i)=>({id:'p'+i,text:long})),umbra:Array.from({length:8},(_,i)=>[{id:'p'+i,text:long.repeat(2)},...(i===3?[{id:'extra',text:'TEST ONLY deeper analysis. '+long,extension:true}]:[])]).flat()};
@@ -75,13 +75,31 @@ try{
  for(const [name,width,height,mobile] of [['desktop',1280,900,false],['mobile',390,844,true]]){
   useTouch=mobile;await call('Emulation.setTouchEmulationEnabled',{enabled:mobile});
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
-  await call('Page.navigate',{url});await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length");
+  await call('Page.navigate',{url});await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-6");
   await evaluate("localStorage.clear();localStorage.setItem('del-saved','{\"proxy\":true,\"old-word\":true}');localStorage.setItem('del-saved-articles','{\"2\":true,\"999\":true}');localStorage.setItem('del-word-states','{\"proxy\":\"known\"}');");
-  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length");
+  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-6");
   await evaluate("setTheme('light')");
   fs.writeFileSync(path.join(artifact,name+'-read.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
   await check(name+' no page overflow',"document.documentElement.scrollWidth<=innerWidth");
-  await check(name+' 61 history readers and exact body/summary text',`(()=>{for(const a of articles.filter(a=>a.n<=61)){openArticle(a.n);const r=document.querySelector('#readerContent');if(a.n===1){if(!r.textContent.includes('还没有找到'))return false;}else{const d=document.createElement('div');d.innerHTML=formatArticleBody(archivedArticles[a.n]);if(r.querySelector('.articleBody').textContent!==d.textContent)return false;if(!r.textContent.includes(archivedSummaries[a.n]))return false;}if(r.querySelector('[data-action="mode"]'))return false;closeArticle();}return true;})()`);
+  await check(name+' 61 history readers and exact body/summary text',`(()=>{for(const a of articles.filter(a=>a.n<=61)){openArticle(a.n,{legacy:true});const r=document.querySelector('#readerContent');if(a.n===1){if(!r.textContent.includes('还没有找到'))return false;}else{const d=document.createElement('div');d.innerHTML=formatArticleBody(archivedArticles[a.n]);if(r.querySelector('.articleBody').textContent!==d.textContent)return false;if(!r.textContent.includes(archivedSummaries[a.n]))return false;}if(r.querySelector('[data-action="mode"]'))return false;closeArticle();}return true;})()`);
+  await evaluate(`localStorage.setItem('del-saved-articles',JSON.stringify({'2':true,'13':true,'33':true,'41':true,'999':true}));savedArticles=readStore('del-saved-articles');renderArticles();`);
+  await click('#articleSavedFilter');
+  await check(name+' historical favorites collapse by canonical number',`[...document.querySelectorAll('#articleList [data-action="article"]')].map(el=>el.dataset.number).join(',')==='23,3,2'&&JSON.parse(localStorage.getItem('del-saved-articles'))['33']===true`);
+  await click('#articleSavedFilter');
+  for(const [alias,canonical,title] of [[41,23,'The Cost of Choice'],[53,3,'The Language of Price'],[58,47,'The Productivity Paradox']]){
+   await type('#articleSearch','#'+alias);
+   await check(name+' historical search #'+alias,`document.querySelectorAll('#articleList .card').length===1&&document.querySelector('#articleList h3').textContent===${JSON.stringify(title)}`);
+   await evaluate(`location.hash='#article-${alias}/extension-1'`);
+   await waitFor(`currentEdition?.n===${canonical}&&readerMode==='umbra'`);
+   await check(name+' alias extension anchor #'+alias,`location.hash==='#article-${alias}/extension-1'&&(()=>{const r=document.querySelector('[data-paragraph="extension-1"]').getBoundingClientRect();return r.top>=0&&r.top<innerHeight;})()`);
+   await click(`a[href="#article-${alias}/legacy"]`);
+   await waitFor(`currentArticle===${alias}&&!currentEdition`);
+   await check(name+' original source link #'+alias,`document.querySelector('#readerContent h2').textContent===articles.find(a=>a.n===${alias}).title&&document.querySelector('#readerContent').textContent.includes(archivedSummaries[${alias}])`);
+   await click('#closeReader');
+  }
+  await evaluate("location.hash='#article-41/legacy-2'");await waitFor("currentArticle===41&&!currentEdition");
+  await check(name+' original anchor remains resolvable',`(()=>{const r=document.querySelector('[data-paragraph="legacy-2"]').getBoundingClientRect();return r.top>=0&&r.top<innerHeight;})()`);
+  await click('#closeReader');
   await type('#articleSearch','Why Index Funds');await check(name+' article search',"document.querySelectorAll('#articleList .card').length===1");
   await click('#articleList [data-action="article"]');await check(name+' old article favorite',"document.querySelector('#saveArticle').textContent==='★ Saved'");await evaluate("document.querySelector('#reader').scrollTop=600;savePosition();window.__legacy=capturePosition();");await click('#closeReader');await click('#articleList [data-action="article"]');await sleep(100);await check(name+' legacy reading position',"capturePosition().id===__legacy.id&&Math.abs(capturePosition().offset-__legacy.offset)<4");await keyboardLookup(name+' legacy');await click('#closeReader');
   await type('#articleSearch','TEST ONLY dual');await click('#articleList [data-action="article"]');await waitFor("article()?.title==='TEST ONLY dual reading'");
@@ -102,7 +120,7 @@ try{
   await evaluate("document.querySelector('[data-paragraph=p5]').scrollIntoView();savePosition();window.__position=capturePosition();");
   await click('#closeReader');await click('#articleList [data-action="article"]');await sleep(100);
   await check(name+' position after reopen',"capturePosition().id===__position.id&&Math.abs(capturePosition().offset-__position.offset)<4&&readerMode==='compare'");
-  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length");await check(name+' new word favorite survives reload',"JSON.parse(localStorage.getItem('del-saved'))['cognitive load']===true");await type('#articleSearch','TEST ONLY dual');await click('#articleList [data-action="article"]');await sleep(100);
+  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-6");await check(name+' new word favorite survives reload',"JSON.parse(localStorage.getItem('del-saved'))['cognitive load']===true");await type('#articleSearch','TEST ONLY dual');await click('#articleList [data-action="article"]');await sleep(100);
   await check(name+' position and mode after reload',"readerMode==='compare'&&capturePosition().id==='p5'");
   await check(name+' reader no horizontal overflow',"document.querySelector('#reader').scrollWidth<=innerWidth");
   await evaluate("setTheme('dark')");

@@ -13,18 +13,18 @@ function data(p){return JSON.parse(p.run('JSON.stringify({articles,archivedArtic
 test('external classic scripts and all historical data bytes preserved',()=>{
  const html=read('index.html'),p=loadPage(root);
  assert.doesNotMatch(html,/<style\b|<script(?![^>]*\bsrc=)|const (articles|words|speakingCards|expressions)/);
- assert.equal(p.scripts.length,5);
+ assert.equal(p.scripts.length,7);
  for(const [file,baselineFile] of Object.entries(baseline))assert.equal(digest(Buffer.from(read(file).replace(/\r\n/g,'\n')).subarray(0,baselineFile.bytes)),baselineFile.sha256,file);
  assert.doesNotMatch(read('js/app.js'),/const (articles|words|speakingCards|expressions)\s*=/);
 });
 test('61 articles, 557 words, 86 Speaking Cards, 86 Expressions render',()=>{
  const p=loadPage(root),d=data(p);p.context.show('articles');assert.ok(!p.get('articles').classList.contains('hidden'));
- assert.equal(p.cards('articleList'),d.articles.length);assert.equal(p.cards('wordList'),d.words.length);assert.equal(p.cards('speakingList'),d.speakingCards.length);assert.equal(p.cards('exprList'),d.expressions.length);assert.ok(d.articles.length>=61&&d.words.length>=557&&d.speakingCards.length>=86&&d.expressions.length>=86);
- assert.equal(p.get('articleCount').textContent,d.articles.length);assert.equal(p.get('wordCount').textContent,d.words.length);assert.equal(p.get('speakingCount').textContent,d.speakingCards.length);
+ assert.equal(p.cards('articleList'),d.articles.length-6);assert.equal(p.cards('wordList'),p.run('lookupWords.length'));assert.equal(p.cards('speakingList'),d.speakingCards.length);assert.equal(p.cards('exprList'),d.expressions.length);assert.ok(d.articles.length>=61&&d.words.length>=557&&d.speakingCards.length>=86&&d.expressions.length>=86);
+ assert.equal(p.get('articleCount').textContent,d.articles.length-6);assert.equal(p.get('wordCount').textContent,p.run('lookupWords.length'));assert.equal(p.get('speakingCount').textContent,d.speakingCards.length);
 });
 test('all 61 historical readers open; all 60 bodies and summaries retained; no invalid mode controls',()=>{
  const p=loadPage(root),d=data(p);let checked=0;
- for(const a of d.articles.filter(a=>a.n<=61)){p.context.openArticle(a.n);assert.ok(!p.get('reader').classList.contains('hidden'));const html=p.get('readerContent').innerHTML;
+ for(const a of d.articles.filter(a=>a.n<=61)){p.context.openArticle(a.n,{legacy:true});assert.ok(!p.get('reader').classList.contains('hidden'));const html=p.get('readerContent').innerHTML;
   assert.doesNotMatch(html,/data-action="mode"/);
   if(a.n===1)assert.match(html,/还没有找到它的历史全文/);
   else {assert.ok(html.includes(p.context.legacyBody(d.archivedArticles[a.n])));assert.ok(html.includes(p.run(`esc(archivedSummaries[${a.n}])`)));checked++;}
@@ -34,7 +34,7 @@ test('all 61 historical readers open; all 60 bodies and summaries retained; no i
 test('article search, empty result, reset and saved filter',()=>{
  const p=loadPage(root);p.get('articleSearch').value='Why Index Funds';p.context.renderArticles();assert.equal(p.cards('articleList'),1);
  p.get('articleSearch').value='__no_match__';p.context.renderArticles();assert.equal(p.cards('articleList'),0);
- p.get('articleSearch').value='';p.context.renderArticles();assert.equal(p.cards('articleList'),data(p).articles.length);
+ p.get('articleSearch').value='';p.context.renderArticles();assert.equal(p.cards('articleList'),data(p).articles.length-6);
  p.context.openArticle(61);p.context.toggleArticleSave();p.context.toggleArticleFilter();assert.equal(p.cards('articleList'),1);
 });
 test('legacy article and word favorites survive reload; retired mastery key is untouched',()=>{
@@ -47,7 +47,7 @@ test('legacy article and word favorites survive reload; retired mastery key is u
 test('word favorites, search, categories and current-article-first lookup',()=>{
  const storage=new Map();let p=loadPage(root,storage),d=data(p);p.context.toggleSave('proxy');p=loadPage(root,storage);
  p.context.setType('saved',p.filters()[1]);assert.ok(p.cards('wordList')>0);
- for(const t of ['vocab','academic','proper','all']){p.context.setType(t,p.filters()[1]);assert.equal(p.cards('wordList'),d.words.filter(w=>t==='all'||w.type===t).length);}
+ for(const t of ['vocab','academic','proper','all']){p.context.setType(t,p.filters()[1]);assert.equal(p.cards('wordList'),p.run(`lookupWords.filter(w=>${JSON.stringify(t)}==='all'||w.type===${JSON.stringify(t)}).length`));}
  p.get('wordSearch').value='proxy';p.context.renderWords();assert.ok(p.cards('wordList')>0);p.get('wordSearch').value='__none__';p.context.renderWords();assert.equal(p.cards('wordList'),0);
  p.context.openArticle(61);p.context.lookupWord('cognitive load');assert.match(p.get('lookupContent').innerHTML,/#61/);
  p.context.lookupWord('__missing__');assert.match(p.get('lookupContent').innerHTML,/暂无释义/);
@@ -84,7 +84,7 @@ test('only Read and Library main entries; no Review or mastery actions',()=>{
 test('incremental TEST ONLY #62 adds content without replacing history or templates',()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'del-next-'));
  try{createIncrementalCopy(tmp);for(const f of ['index.html','css/app.css','js/app.js','data/expressions.js'])assert.equal(fs.readFileSync(path.join(tmp,f),'utf8'),read(f));
- const old=data(loadPage(root)),p=loadPage(tmp),d=data(p);assert.equal(p.cards('articleList'),old.articles.length+1);p.context.openArticle(nextNumber);assert.ok(p.get('readerContent').innerHTML.includes(p.context.legacyBody(fixture.body)));
+ const old=data(loadPage(root)),p=loadPage(tmp),d=data(p);assert.equal(p.cards('articleList'),old.articles.length-5);p.context.openArticle(nextNumber);assert.ok(p.get('readerContent').innerHTML.includes(p.context.legacyBody(fixture.body)));
  for(const key of ['articles','words','speakingCards'])assert.deepEqual(d[key].slice(0,old[key].length),old[key]);for(const key of ['archivedArticles','archivedSummaries'])for(const n of Object.keys(old[key]))assert.equal(d[key][n],old[key][n]);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
