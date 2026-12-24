@@ -267,6 +267,68 @@ const historicalPilot = {
         ["verification trigger","核验触发条件","p4"],
         ["human oversight","人工监督","p5"]
       ]
+    },
+    {
+      canonicalId: 22, sourceIds: [22,39], title: "What It Means to Be Richer", category: "Finance & Economics",
+      framework: "Nominal income → real purchasing power → reference point → recurring spending → flow-to-stock conversion",
+      coreIdea: "Income growth, purchasing power, wealth accumulation and well-being are distinct measures; a raise can improve one without proportionately improving the others.",
+      summaryZh: "工资涨幅是名义收入变化，真实购买力还取决于物价、税后收入及个人消费结构。生活方式膨胀和享乐适应可能提高个人参照点，将原本的改善变成新的正常状态，但有价值的消费也能带来真实福利。工资是流量，净资产是存量；新增收入如何在当前消费、偿债和财富积累之间分配，会改变长期选择空间。Flow-to-Stock Conversion 用于观察短期资源流量如何沉淀为资产、能力或选择权，并非要求所有新增收入都必须储蓄。",
+      lumen: [
+        {id: "p1", text: "The email says that your salary will rise by eight percent next year. For a moment, the number seems to contain several possible futures: a better apartment, a holiday, a little less anxiety about the bills. Yet when the year arrives, the change in your life may feel much smaller than the change on the payslip."},
+        {id: "p2", text: "Part of the explanation lies in prices. If rent, groceries and transport have become more expensive, the same amount of money buys less than before. A larger salary may genuinely improve what you can afford, but it does not tell you by exactly how much. Taxes and the things you actually purchase also matter."},
+        {id: "p3", text: "Then there is the quieter change in what feels normal. You move somewhere closer to work, begin eating at a favorite restaurant more often, and replace the old chair that made your back hurt. These changes can be worthwhile. After a while, however, yesterday's luxuries begin to feel like ordinary parts of life, and giving them up may feel like losing something."},
+        {id: "p4", text: "Income arrives over time. Wealth, by contrast, is something accumulated by a particular date. Two people earning the same extra amount can experience quite different futures. One may use it for better experiences today; another may reduce debt or build assets that provide choices later. Neither the size of the raise nor the size of a bank balance tells the whole story of a person's well-being."},
+        {id: "p5", text: "Some of the best things money buys never appear as possessions: a shorter commute, more time with family, or the ability to become good at something. Being richer can mean enjoying a better present, possessing more resources for the future, or simply having more freedom to choose. Those are related achievements, but they are not quite the same."}
+      ],
+      umbra: [
+        {id: "p1", text: "Nominal income measures monetary receipts over a specified period. A percentage increase in nominal wages is therefore not an immediate measure of improved living standards. Comparing welfare across periods requires distinguishing changes in monetary income, purchasing power, expenditure commitments and accumulated resources."},
+        {id: "p2", text: "Real income adjusts nominal income for changes in the relevant price level. If nominal wages increase by 8 percent while a representative price index increases by 5 percent, the corresponding real wage increase is approximately 2.9 percent, calculated as 1.08 divided by 1.05 minus one. An individual household's experience may differ from the representative basket; after-tax income and its particular consumption mix also affect affordability."},
+        {id: "p3", text: "Lifestyle inflation describes the tendency for expenditure to rise alongside income, sometimes through habitual increases in recurring commitments. Hedonic adaptation can make improvements feel ordinary, while reference dependence and loss aversion can make their subsequent removal feel disproportionately unpleasant. The mechanism does not imply that additional consumption is wasteful: expenditure can generate substantial utility, including reduced travel time or improved living conditions."},
+        {id: "p4", text: "The stock-flow distinction clarifies the link between income and wealth. Income is a flow; net worth, the value of assets less liabilities at a given date, is a stock. Net worth changes through saving, asset valuation changes and other adjustments. Repaying principal from current income rather than consuming it can be a form of saving; using existing cash to repay principal alone leaves net worth unchanged. In a simplified cash-flow example, durable increases in spending can absorb an income gain and limit the additional resources available for future accumulation."},
+        {id: "p5", text: "Flow-to-stock conversion asks how much of an incremental resource flow translates into lasting assets, human capital or future choice. These are not interchangeable measures: financial net worth excludes many nonmarket benefits, while consumption can improve present welfare without producing an asset. A meaningful evaluation distinguishes after-tax cash flow, real purchasing power, recurring obligations, net worth and broader well-being instead of relying on a single headline salary."}
+      ],
+      extension: {id: "extension-1", text: "Consider a worker whose monthly income rises from $3,000 to $4,000 while expenditure rises from $2,500 to $3,300. The original monthly surplus is $500, and the new surplus is $700. The nominal income increase is $1,000, but the monthly surplus rises by only $200. This arithmetic does not establish whether the new spending is worthwhile; it merely identifies the destination of the extra cash flow. A permanent increase in fixed expenses also differs from a one-time purchase because it changes future commitments. Price changes, tax, debt servicing and changes in asset values require separate accounting in a fuller analysis.", extension: true},
+      glossary: [
+        ["nominal income","名义收入","p1"],
+        ["real income","实际收入","p2"],
+        ["consumption mix","消费结构","p2"],
+        ["lifestyle inflation","生活方式膨胀","p3"],
+        ["hedonic adaptation","享乐适应","p3"],
+        ["net worth","净资产","p4"],
+        ["stock-flow distinction","存量与流量的区别","p4"],
+        ["human capital","人力资本","p5"]
+      ]
+    },
+    {
+      canonicalId: 31, sourceIds: [31,57], title: "The Price of Money", category: "Finance & Economics",
+      framework: "Rate change → valuation → alternatives → financing → adaptation + expectations and context",
+      coreIdea: "Lower rates can support asset prices through discounting, relative returns and financing, but outcomes also depend on economic context, expectations, supply constraints and accumulated leverage.",
+      summaryZh: "利率变化通过四条渠道影响资产价格：折现率改变未来现金流现值；安全资产回报变化影响相对吸引力；融资成本改变借款、投资与杠杆决策；长期利率环境会使资产、债务和商业模式逐渐适应。降息可能伴随通胀缓和，也可能反映盈利和经济前景恶化，风险溢价亦可能变化。市场反应取决于与先前预期的差异，不能只看政策方向。供给弹性、抵押品—信用反馈与杠杆累积还会放大价格变化和逆转风险。Rate Transmission Map 需同时加入预期检查和背景检查。",
+      lumen: [
+        {id: "p1", text: "A central bank announces that interest rates will fall. The news seems encouraging: borrowing may become less expensive, and money left in a bank account may earn less interest. Yet at the end of the trading day, the stock market has fallen. A familiar economic rule appears to have broken."},
+        {id: "p2", text: "Imagine receiving a hundred dollars a year from now. How much would that payment be worth today? If other reasonably safe opportunities offer a high return, receiving the money later is relatively less attractive. When those returns fall, the same future payment may become worth more today. Assets are often valued by some version of this comparison."},
+        {id: "p3", text: "Interest rates also change the choices available to people. A household may be able to afford a larger mortgage, a business may find expansion less expensive, and an investor may reconsider the relative appeal of different assets. If many people want houses in a city where construction is slow, extra purchasing power may translate partly into higher prices rather than more homes."},
+        {id: "p4", text: "But it matters why money has become cheaper. A rate cut after inflation has subsided need not carry the same meaning as a rate cut during a recession. In the second case, investors may worry less about borrowing costs than about the ability of companies to earn money at all. Much of the expected policy change may also have been reflected in prices before the announcement."},
+        {id: "p5", text: "Over several years, households and businesses can build plans around the prevailing cost of money. Rising asset values may support more borrowing; borrowing may in turn support higher prices. When conditions reverse, those plans can become difficult to sustain. Understanding the price of money requires looking beyond today's rate to the economic circumstances and commitments it leaves behind."}
+      ],
+      umbra: [
+        {id: "p1", text: "Interest-rate transmission operates through multiple channels: valuation, alternative returns, financing and longer-term adaptation. An observed rate change is not an isolated experiment, since policymakers often respond to economic conditions that also affect asset prices. Separating the policy's effect from the information conveyed by its announcement is essential for causal interpretation."},
+        {id: "p2", text: "Present value discounts future cash flows to the present using a rate appropriate to their timing and risk. For an unchanged expected payment, a lower discount rate raises present value; cash flows further in the future are typically more sensitive to the same change in discount rates. Policy rates are not identical to all discount rates, however. Expected future interest rates, term and risk premiums, and cash-flow expectations may change simultaneously."},
+        {id: "p3", text: "Changes in relatively safe yields alter the opportunity cost of holding risky assets and may induce a search for yield. The financing channel operates through borrowing conditions, investment feasibility and leverage. Where asset supply is relatively inelastic, additional financing capacity may raise prices rather than quantity. Higher asset prices can also increase collateral values, potentially expanding borrowing capacity and reinforcing demand."},
+        {id: "p4", text: "The context check asks whether easing reflects improving inflation conditions, weakening demand, financial stress or another underlying development. Expected cash flows and risk premiums can deteriorate enough to offset the valuation effect of lower rates. The expectations check compares the actual policy decision and communicated outlook with prior expectations: an anticipated cut may already be discounted, while an unexpected change can convey new information."},
+        {id: "p5", text: "Longer-term adaptation changes the system's exposure to future shocks. Borrowers may accumulate leverage, investors may hold assets sensitive to long-term rates, and businesses may adopt models dependent on inexpensive refinancing. A reversal in financing conditions can interact with collateral declines and tighter credit. The Rate Transmission Map therefore studies all four channels, then tests their relevance against context, expectations, supply elasticity and accumulated vulnerabilities."}
+      ],
+      extension: {id: "extension-1", text: "A simple one-period example isolates the valuation channel. If a certain payment of $100 is discounted at 5 percent, its present value is approximately $95.24; at 2 percent it is approximately $98.04. This calculation holds the payment fixed and ignores taxes, fees and other risks. Real assets involve uncertain cash flows and rates appropriate to their risks. The example demonstrates why a lower discount rate can raise value under stated assumptions, not why every rate cut must raise asset prices. Identifying a market reaction requires considering revisions in both the numerator (expected cash flows) and the denominator (required returns), together with financing constraints and what was already priced in.", extension: true},
+      glossary: [
+        ["interest-rate transmission","利率传导","p1"],
+        ["present value","现值","p2"],
+        ["discount rate","折现率","p2"],
+        ["risk premium","风险溢价","p2"],
+        ["search for yield","追逐收益","p3"],
+        ["collateral","抵押品","p3"],
+        ["prior expectations","先前预期","p4"],
+        ["refinancing","再融资","p5"]
+      ]
     }
   ]
 };
