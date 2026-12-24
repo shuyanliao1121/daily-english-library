@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-export function loadPage(root,storage=new Map(),systemDark=false){
+export function loadPage(root,storage=new Map(),systemDark=false,{pilot=true,hash=''}={}){
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const elements=new Map();
  class Element{
@@ -25,12 +25,14 @@ export function loadPage(root,storage=new Map(),systemDark=false){
  const filters=()=>{const buttons=[new Element('', 'filter active'),new Element('', 'filter'),new Element('', 'filter')];buttons.forEach(b=>b.parentElement={querySelectorAll:()=>buttons});return buttons;};
  const documentElement=new Element();documentElement.setAttribute('data-glow','b');
  const document={addEventListener(){},body:new Element(),documentElement,getElementById:get,querySelectorAll:s=>s==='main>section'?sections:s==='.nav'?nav:s==='[data-theme-choice]'?themes:[]};
- const context={document,window:{addEventListener(){}},requestAnimationFrame:fn=>fn(),setTimeout,clearTimeout,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v))},scrollTo(){},matchMedia:()=>({matches:systemDark})};
+ const listeners=new Map();
+ const location={hash,pathname:'/',search:''};
+ const context={document,window:{location,history:{replaceState(){location.hash='';}},addEventListener(name,fn){listeners.set(name,fn);}},requestAnimationFrame:fn=>fn(),setTimeout,clearTimeout,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v))},scrollTo(){},matchMedia:()=>({matches:systemDark})};
  for(const [id,el] of elements)context[id]=el;
  vm.createContext(context);
  const scripts=[...html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/g)].map(x=>x[1]);
- for(const file of scripts)vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+ for(const file of scripts.filter(file=>pilot||!file.includes('pilot-v7.1.js')))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
  const run=code=>vm.runInContext(code,context);
  function cards(id){return (get(id).innerHTML.match(/class="card(?: |")/g)||[]).length;}
- return {context,storage,get,run,cards,themes,filters,documentElement,scripts};
+ return {context,storage,get,run,cards,themes,filters,documentElement,scripts,hash(value){location.hash=value;listeners.get('hashchange')?.();}};
 }

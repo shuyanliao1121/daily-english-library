@@ -14,7 +14,7 @@ const updates={
 };
 export function createIncrementalCopy(destination){
  fs.mkdirSync(destination,{recursive:true});
- for(const p of ['index.html','css','js','data'])fs.cpSync(path.join(root,p),path.join(destination,p),{recursive:true});
+ for(const p of ['index.html','css','js','data','editorial'])fs.cpSync(path.join(root,p),path.join(destination,p),{recursive:true});
  for(const [p,text] of Object.entries(updates))fs.appendFileSync(path.join(destination,p),text);
  return destination;
 }
