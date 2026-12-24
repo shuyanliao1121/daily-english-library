@@ -81,6 +81,99 @@ const historicalPilot = {
         ['rebound effect','反弹效应','p2'], ['downstream','下游环节的','p3'], ['verification','核实；验证','p3'],
         ['performance baseline','绩效基准','p4'], ['measurement boundary','衡量边界','p5']
       ]
+    },
+    {
+      canonicalId: 11, sourceIds: [11,25,51], title: "The Price of Convenience", category: "Business",
+      framework: "Access → recurring revenue → default renewal → cancellation friction → active repurchase",
+      coreIdea: "Subscription access can create real value and predictable revenue, but automatic renewal changes the decision architecture; retention alone cannot distinguish value from inertia.",
+      summaryZh: "订阅将一次性购买变为持续付费获得使用权，为消费者降低初始成本、为企业提供可预测的经常性收入。自动续费既能免去重复决策，也可能让低显著性的小额支出因惯性和取消摩擦不断累积。评估是否续订时应关注未来价值、选择权价值及真实迁移成本，而非已经支付的沉没成本；企业则需区分真正的客户价值与由摩擦造成的留存。主动重新购买检验：假设订阅今晚到期，以同样价格重新购买是否仍然值得？再计入真实迁移成本。",
+      lumen: [
+        {id: "p1", text: "At the end of the month, a bank statement arrives. There is a music service, a cloud storage plan, a design app and a streaming subscription whose last film you watched in September. None of the charges seems particularly large. Together, however, they have quietly become part of the cost of living."},
+        {id: "p2", text: "There is much to like about subscriptions. Instead of buying equipment or software outright, we can pay for access when ownership would be expensive or impractical. Companies gain a more predictable stream of income and a reason to keep their services useful. The arrangement can suit both sides remarkably well."},
+        {id: "p3", text: "Automatic renewal changes one small but important detail. When a subscription begins, we make a decision; when it renews, we may make no decision at all. Cancelling means remembering a password, finding the right page and deciding whether we might need the service next month. It is easy to postpone that little task."},
+        {id: "p4", text: "An unused subscription is not necessarily a bad purchase. A cloud backup may be worth paying for precisely because we seldom need to restore a file. Nor is changing services always free: our notes, playlists and work may have become part of a particular system. The question is what the service will do for us from today onward."},
+        {id: "p5", text: "Imagine that all your subscriptions expire tonight without losing any data. Tomorrow morning, which would you deliberately buy again at their current prices? The thought experiment does not settle every decision, but it makes an invisible choice visible. Convenience is most valuable when it helps us keep what we want, rather than quietly choosing for us."}
+      ],
+      umbra: [
+        {id: "p1", text: "Subscriptions transform occasional transactions into recurring cash flows. A low monthly fee may have limited salience when considered separately; aggregating several commitments over a common annual measurement window reveals their cumulative opportunity cost. The economic burden is unchanged by the way it is presented, but its psychological visibility may differ."},
+        {id: "p2", text: "The subscription model separates access from ownership. Customers avoid some initial capital expenditure and can receive ongoing maintenance or updates. Providers benefit from recurring revenue and more predictable cash flows, potentially supporting long-term investment. These advantages are conditional on the service's continuing usefulness, the contractual terms and the costs of exit."},
+        {id: "p3", text: "Renewal by default changes decision architecture. Initial enrollment requires an active choice, whereas continued payment may require only inaction. Even modest cancellation friction can encourage status quo bias, especially when individual charges are small relative to the effort required to reconsider them. High retention rates may consequently reflect genuine customer satisfaction, inertia or a combination of the two."},
+        {id: "p4", text: "A forward-looking decision should exclude sunk costs while incorporating real future benefits and switching costs. An infrequently used service may have option value if access is valuable in a rare but important situation. Stored files, learned workflows and other accumulated assets can make migration costly. The relevant comparison is between available alternatives from the present date, not between their original purchase prices."},
+        {id: "p5", text: "The active repurchase test resets the default: would the consumer voluntarily acquire the same service today at the prevailing price, assuming equivalent access to their existing assets? Reintroduce actual switching costs and any option value that the hypothetical scenario excludes. For providers, separating voluntary renewal from renewal driven by inertia can reveal whether customer retention is a meaningful measure of lasting value."}
+      ],
+      extension: {id: "extension-1", text: "Suppose a subscription costs $12 per month and another $8, both of which renew continuously. Together they cost $240 a year, excluding taxes or changes in pricing. Annualizing the payments changes the measurement window rather than the underlying obligation. The same principle applies to business metrics: recurring revenue is useful for assessing stability, but a rise in retention after a cancellation process becomes harder does not, by itself, demonstrate improved satisfaction. Compare customer outcomes, voluntary renewals and exit experiences before attributing the change to better service.", extension: true},
+      glossary: [
+        ["recurring revenue","经常性收入","p2"],
+        ["salience","显著性；引人注意的程度","p1"],
+        ["measurement window","衡量时间窗口","p1"],
+        ["capital expenditure","资本性支出","p2"],
+        ["decision architecture","决策结构","p3"],
+        ["cancellation friction","取消摩擦","p3"],
+        ["switching cost","转换成本","p4"],
+        ["voluntary renewal","主动续订","p5"]
+      ]
+    },
+    {
+      canonicalId: 16, sourceIds: [16,28], title: "The Invisible Payment", category: "Finance",
+      framework: "Payment visibility → temporal separation → present bias → affordability and deliberate friction",
+      coreIdea: "Payment design can change how costs are experienced without changing total cost; ease of payment and affordability are different questions.",
+      summaryZh: "现金、刷卡、移动支付和先买后付不仅在技术上不同，也改变支付成本的显著性和消费与付款的时间关系。支付痛感减弱、心理账户和当下偏误可能让消费者更关注每期金额而忽视总价与未来义务。分期可提供真实现金流便利，但需单独评估总成本、到期义务及违约后果；有价值的决策摩擦应放在重要支出之前，避免把支付便利误当成负担能力。",
+      lumen: [
+        {id: "p1", text: "At a small café, paying with cash means watching a banknote disappear into a till. At the same counter, a tap of your phone is over almost before you notice it. The coffee is the same and so is its price. Yet the two purchases can feel surprisingly different."},
+        {id: "p2", text: "Cash makes the transfer visible. A card or phone can make paying feel like a brief interruption between choosing something and receiving it. This is not necessarily a problem: nobody needs to spend five minutes thinking about each cup of coffee. The difficulty begins when larger decisions come to feel just as effortless."},
+        {id: "p3", text: "Consider an item priced at $240, with an alternative of four interest-free payments of $60. For someone whose income arrives regularly, spreading payments may be useful. But the smaller number can also change the way the purchase is judged. It may seem affordable because today's payment is manageable, even when tomorrow's commitments have already begun to accumulate."},
+        {id: "p4", text: "The attraction of paying later is partly psychological. We experience the reward now while the obligation belongs to the future. A future version of ourselves can seem richer, more disciplined or less busy than the person making the purchase. In practice, that future person may already have other bills to pay."},
+        {id: "p5", text: "Payment systems should make ordinary transactions easy. For a larger purchase, however, a small moment of reflection may be worth keeping: what is the total price, when will the money leave, and what else will that payment compete with? Something can be easy to buy without being easy to afford."}
+      ],
+      umbra: [
+        {id: "p1", text: "Payment methods differ not only in transaction speed but also in cost salience and the psychological experience of spending. The pain of paying describes the negative affect associated with surrendering money. Its intensity can vary with the visibility and timing of payment; it should not be treated as a fixed response shared equally by every consumer."},
+        {id: "p2", text: "Digital payment systems reduce execution friction by removing steps such as counting cash or entering details. They may also reduce decision friction, the pause in which a consumer re-evaluates a proposed purchase. These are distinct functions: unnecessary implementation effort can be eliminated without necessarily eliminating useful opportunities for reflection."},
+        {id: "p3", text: "Buy now, pay later (BNPL) separates acquisition from settlement. An alternative framing of $240 as four payments of $60 may alter the perceived magnitude of the commitment even when nominal total cost is unchanged. Installments can provide legitimate liquidity flexibility, but affordability depends on future cash flows, concurrent obligations, contractual fees and the consequences of missed payments."},
+        {id: "p4", text: "Present bias offers one explanation for systematically prioritizing immediate benefits over deferred costs. Mental accounting can reinforce the effect when each installment is evaluated in isolation or assigned to a different budget period. Accumulating obligations across services can obscure aggregate exposure. Delayed costs are real commitments rather than isolated choices made anew in each period."},
+        {id: "p5", text: "A useful payment decision separates convenience, total financial cost and the timing of required cash flows. Selective decision friction—such as a clear disclosure of total outstanding commitments before a consequential purchase—may improve evaluation without making routine transactions unnecessarily difficult. The objective is informed control, not the maximization of payment friction."}
+      ],
+      extension: {id: "extension-1", text: "A simplified comparison illustrates the distinction. A purchase paid immediately at $240 and one paid in four interest-free installments of $60 have the same nominal total, assuming no fees. Their timing differs, and therefore so may their economic present value and liquidity implications. If several installments overlap, however, the relevant budget question is their combined due dates and amounts, not the size of the newest payment. A comparison should also include the actual terms rather than assuming that every deferred-payment arrangement is free.", extension: true},
+      glossary: [
+        ["pain of paying","支付痛感","p1"],
+        ["cost salience","成本显著性","p1"],
+        ["execution friction","执行摩擦","p2"],
+        ["decision friction","决策摩擦","p2"],
+        ["settlement","结算；清偿","p3"],
+        ["liquidity flexibility","流动性灵活性","p3"],
+        ["present bias","当下偏误","p4"],
+        ["outstanding commitments","尚未履行的付款义务","p5"]
+      ]
+    },
+    {
+      canonicalId: 24, sourceIds: [24,38], title: "The Illusion of Free", category: "Consumer Psychology",
+      framework: "Zero-price effect → mental accounting → reference point → target substitution → counterfactual evaluation",
+      coreIdea: "Zero prices and reward thresholds can redirect attention from total value toward avoiding a salient charge or reaching a target; compare complete alternatives.",
+      summaryZh: "零价格的心理吸引力有时超出普通降价，但免费商品可能伴随时间、注意力、数据或额外购买成本。满额免邮通过心理账户、参照点和避免损失的动机，把原本判断商品价值的目标替换为达到门槛。比较方案时应考虑最终总支出和额外商品的真实价值。企业也不能仅凭客单价增长认定免邮政策有效，还需考虑运费补贴、商品利润、订单转换及反事实对照。",
+      lumen: [
+        {id: "p1", text: "A shopping cart contains something you need for $32. Shipping costs $6, unless the order reaches $50. You spend another few minutes browsing and add a $19 item to unlock free delivery. The shipping charge disappears. The total rises from $38 to $51."},
+        {id: "p2", text: "The word free has a peculiar charm. A free sample can be delightful, and a free service may genuinely make life easier. But free sometimes describes only one part of a transaction. There may be time to spend, information to share or something else to purchase before the reward becomes available."},
+        {id: "p3", text: "Shipping feels different from buying an object. An extra item arrives in a parcel and can be used or enjoyed; the delivery charge seems to buy nothing that remains in our hands. Spending $19 on an item can therefore feel more satisfying than paying $6 for delivery, even when the first option costs more."},
+        {id: "p4", text: "Once the free-shipping threshold appears, the decision can quietly change. We stop asking whether another item is worth owning and begin asking whether we are close enough to the target. The little progress bar becomes a goal in its own right. Reaching it can feel like success, independent of what we originally wanted."},
+        {id: "p5", text: "If the extra item is something you would otherwise buy, adding it may be sensible. If it is something you will barely use, the free delivery may be far less valuable than it appears. Before celebrating the disappearing charge, look at the complete basket. A good offer should help you achieve your purpose, not persuade you to adopt a new one."}
+      ],
+      umbra: [
+        {id: "p1", text: "The zero-price effect describes the possibility that eliminating a price produces a disproportionately attractive response relative to an ordinary price reduction. The effect depends on context and is not equivalent to a general preference for spending more. A conditional zero price, such as free shipping above a minimum order value, must be evaluated as part of the complete transaction."},
+        {id: "p2", text: "Monetary price is only one component of opportunity cost. A nominally free product may require attention, time, personal data or complementary purchases. Some offers reduce genuine barriers to participation; others recover costs through a different revenue mechanism. Evaluating the offer requires identifying which quantities are actually zero and which costs have merely moved elsewhere."},
+        {id: "p3", text: "Mental accounting can cause consumers to evaluate shipping and merchandise as separate categories of spending. A delivery fee may be experienced as an unattractive surcharge, whereas additional merchandise offers tangible utility. Reference dependence and loss aversion may reinforce the wish to avoid a charge once free delivery has become an expected outcome. These mechanisms can coexist without explaining every customer's behavior."},
+        {id: "p4", text: "The reward threshold can induce target substitution. An easily measurable intermediate condition, reaching a particular order value, displaces the original objective of purchasing goods with sufficient net benefit. Comparing the $38 basket against the $51 basket reveals an incremental expenditure of $13. The decisive question is whether the incremental merchandise offers at least that much additional value, taking relevant future needs into account."},
+        {id: "p5", text: "For a retailer, a free-shipping policy may increase conversion, average order value or customer satisfaction, while also changing delivery costs and margins. An increase in average order value does not establish profitability or show that the policy caused the increase. Counterfactual evaluation should compare alternative policies and their overall outcomes. Incentive design is successful when reaching the target contributes to the true objective rather than replacing it."}
+      ],
+      extension: {id: "extension-1", text: "The same logic applies to loyalty points and performance targets. A reward can be valuable when the actions needed to earn it are consistent with the original objective. If eligibility itself becomes the objective, however, the associated metric can become a poor measure of real progress. Goodhart's law provides a useful caution about turning measures into targets. In evaluating a promotion, a randomized comparison or a credible alternative design can help distinguish the policy's effects from seasonality, shifts in the customer mix and other concurrent changes.", extension: true},
+      glossary: [
+        ["zero-price effect","零价格效应","p1"],
+        ["conditional zero price","有条件的零价格","p1"],
+        ["complementary purchases","互补性购买","p2"],
+        ["mental accounting","心理账户","p3"],
+        ["reference dependence","参照依赖","p3"],
+        ["target substitution","目标替代","p4"],
+        ["incremental expenditure","增量支出","p4"],
+        ["counterfactual evaluation","反事实评估","p5"]
+      ]
     }
   ]
 };
