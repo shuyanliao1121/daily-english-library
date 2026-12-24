@@ -75,9 +75,9 @@ try{
  for(const [name,width,height,mobile] of [['desktop',1280,900,false],['mobile',390,844,true]]){
   useTouch=mobile;await call('Emulation.setTouchEmulationEnabled',{enabled:mobile});
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
-  await call('Page.navigate',{url});await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-6");
+  await call('Page.navigate',{url});await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-10");
   await evaluate("localStorage.clear();localStorage.setItem('del-saved','{\"proxy\":true,\"old-word\":true}');localStorage.setItem('del-saved-articles','{\"2\":true,\"999\":true}');localStorage.setItem('del-word-states','{\"proxy\":\"known\"}');");
-  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-6");
+  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-10");
   await evaluate("setTheme('light')");
   fs.writeFileSync(path.join(artifact,name+'-read.png'),Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'));
   await check(name+' no page overflow',"document.documentElement.scrollWidth<=innerWidth");
@@ -86,7 +86,7 @@ try{
   await click('#articleSavedFilter');
   await check(name+' historical favorites collapse by canonical number',`[...document.querySelectorAll('#articleList [data-action="article"]')].map(el=>el.dataset.number).join(',')==='23,3,2'&&JSON.parse(localStorage.getItem('del-saved-articles'))['33']===true`);
   await click('#articleSavedFilter');
-  for(const [alias,canonical,title] of [[41,23,'The Cost of Choice'],[53,3,'The Language of Price'],[58,47,'The Productivity Paradox']]){
+  for(const [alias,canonical,title] of [[41,23,'The Cost of Choice'],[53,3,'The Language of Price'],[58,47,'The Productivity Paradox'],[51,11,'The Price of Convenience'],[28,16,'The Invisible Payment'],[38,24,'The Illusion of Free']]){
    await type('#articleSearch','#'+alias);
    await check(name+' historical search #'+alias,`document.querySelectorAll('#articleList .card').length===1&&document.querySelector('#articleList h3').textContent===${JSON.stringify(title)}`);
    await evaluate(`location.hash='#article-${alias}/extension-1'`);
@@ -120,7 +120,7 @@ try{
   await evaluate("document.querySelector('[data-paragraph=p5]').scrollIntoView();savePosition();window.__position=capturePosition();");
   await click('#closeReader');await click('#articleList [data-action="article"]');await sleep(100);
   await check(name+' position after reopen',"capturePosition().id===__position.id&&Math.abs(capturePosition().offset-__position.offset)<4&&readerMode==='compare'");
-  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-6");await check(name+' new word favorite survives reload',"JSON.parse(localStorage.getItem('del-saved'))['cognitive load']===true");await type('#articleSearch','TEST ONLY dual');await click('#articleList [data-action="article"]');await sleep(100);
+  await call('Page.reload');await waitFor("typeof articles!=='undefined'&&document.querySelectorAll('#articleList .card').length===articles.length-10");await check(name+' new word favorite survives reload',"JSON.parse(localStorage.getItem('del-saved'))['cognitive load']===true");await type('#articleSearch','TEST ONLY dual');await click('#articleList [data-action="article"]');await sleep(100);
   await check(name+' position and mode after reload',"readerMode==='compare'&&capturePosition().id==='p5'");
   await check(name+' reader no horizontal overflow',"document.querySelector('#reader').scrollWidth<=innerWidth");
   await evaluate("setTheme('dark')");
