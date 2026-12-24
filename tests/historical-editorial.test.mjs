@@ -5,11 +5,11 @@ import test from 'node:test';
 import {root} from './incremental.mjs';
 import {loadPage} from './dom-harness.mjs';
 
-const groups=[[23,41],[3,13,33,53],[47,54,58]];
-const titles=['The Cost of Choice','The Language of Price','The Productivity Paradox'];
+const groups=[[23,41],[3,13,33,53],[47,54,58],[11,25,51],[16,28],[24,38]];
+const titles=['The Cost of Choice','The Language of Price','The Productivity Paradox','The Price of Convenience','The Invisible Payment','The Illusion of Free'];
 const json=(page,expression)=>JSON.parse(page.run(`JSON.stringify(${expression})`));
 
-test('pilot matches the original Git blob and only the nine declared IDs are grouped',()=>{
+test('pilot matches the original Git blob and only the sixteen declared IDs are grouped',()=>{
   const page=loadPage(root);
   const baseline=JSON.parse(fs.readFileSync(new URL('./v7-baseline.json',import.meta.url),'utf8'));
   const original=Buffer.from(fs.readFileSync(new URL('../data/articles.js',import.meta.url),'utf8').replace(/\r\n/g,'\n')).subarray(0,baseline['data/articles.js'].bytes);
@@ -17,7 +17,7 @@ test('pilot matches the original Git blob and only the nine declared IDs are gro
   assert.equal(page.run('historicalPilot.sourceArticleBlob'),blob);
   assert.deepEqual(json(page,'historicalPilot.articles.map(entry=>entry.sourceIds)'),groups);
   assert.deepEqual(json(page,'historicalPilot.articles.map(entry=>entry.title)'),titles);
-  assert.equal(page.run('articles.length-catalogArticles().length'),6);
+  assert.equal(page.run('articles.length-catalogArticles().length'),10);
   for(const [canonical,...aliases] of groups){
     assert.equal(page.run(`catalogArticles().filter(a=>a.n===${canonical}).length`),1);
     for(const id of aliases)assert.equal(page.run(`catalogArticles().some(a=>a.n===${id})`),false);
@@ -85,10 +85,10 @@ test('editorial anchors share canonical progress and leave older original positi
 test('glossary adds attested new terms and preserves all pre-existing entries',()=>{
   const page=loadPage(root);
   const review=json(page,'historicalOverlay.glossaryReview');
-  assert.equal(review.length,24);
+  assert.equal(review.length,48);
   assert.deepEqual(review.filter(item=>item.decision==='defer').map(item=>item.word),['comparison cost']);
-  assert.equal(review.filter(item=>item.decision==='add').length,11);
-  assert.equal(review.filter(item=>item.decision==='reuse').length,12);
+  assert.equal(review.filter(item=>item.decision==='add').length,25);
+  assert.equal(review.filter(item=>item.decision==='reuse').length,22);
   assert.equal(page.run('lookupWords.slice(0,words.length).every((entry,index)=>entry===words[index])'),true);
   page.hash('#article-33/extension-1');
   page.context.lookupWord('positional goods');
@@ -103,5 +103,26 @@ test('invalid pilot references and paragraph alignment fail before producing an 
   for(const change of ["p.articles[0].sourceIds.push(13)","p.articles[0].sourceIds.push(999)","p.articles[0].canonicalId=41","p.articles[0].umbra.reverse()","p.articles[0].glossary[0][2]='p9'"]){
     assert.throws(()=>page.run(`(()=>{const p=JSON.parse(JSON.stringify(historicalPilot));${change};return buildHistoricalOverlay(p,articles,archivedArticles,archivedSummaries,words)})()`));
   }
-  assert.equal(page.run('historicalOverlay.byId.size'),9);
+  assert.equal(page.run('historicalOverlay.byId.size'),16);
+});
+
+// The second batch must not rewrite existing alias favorites or legacy progress.
+test('second batch wraps seven historical sources in three aligned editions',()=>{
+  const storage=new Map([['del-saved-articles','{"25":true,"51":true,"28":true,"38":true}'],['del-reader-v7','{"51":{"id":"legacy-2","offset":0,"scroll":100,"mode":"lumen"}}']]);
+  const page=loadPage(root,storage);
+  page.context.toggleArticleFilter();assert.equal(page.cards('articleList'),3);
+  const initial=storage.get('del-saved-articles');const oldProgress=storage.get('del-reader-v7');
+  for(const [alias,canonical] of [[51,11],[28,16],[38,24]]){
+    page.hash('#article-'+alias+'/extension-1');
+    assert.equal(page.run('article().n'),canonical);
+    assert.equal(page.run('readerMode'),'umbra');
+    assert.match(page.get('readerContent').innerHTML,/data-paragraph="extension-1"/);
+    page.context.setReaderMode('compare');
+    assert.equal(page.run('article().reading.lumen.length'),5);
+    assert.match(page.get('readerContent').innerHTML,/parallelRow/);
+    page.context.closeArticle();
+  }
+  assert.equal(storage.get('del-saved-articles'),initial);
+  assert.equal(storage.get('del-reader-v7'),oldProgress);
+  for(const id of [11,16,24])assert.equal(JSON.parse(storage.get('del-reader-editorial-v7.1'))[id].mode,'compare');
 });
