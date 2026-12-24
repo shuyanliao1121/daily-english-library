@@ -19,8 +19,8 @@ test('external classic scripts and all historical data bytes preserved',()=>{
 });
 test('61 articles, 557 words, 86 Speaking Cards, 86 Expressions render',()=>{
  const p=loadPage(root),d=data(p);p.context.show('articles');assert.ok(!p.get('articles').classList.contains('hidden'));
- assert.equal(p.cards('articleList'),d.articles.length-10);assert.equal(p.cards('wordList'),p.run('lookupWords.length'));assert.equal(p.cards('speakingList'),d.speakingCards.length);assert.equal(p.cards('exprList'),d.expressions.length);assert.ok(d.articles.length>=61&&d.words.length>=557&&d.speakingCards.length>=86&&d.expressions.length>=86);
- assert.equal(p.get('articleCount').textContent,d.articles.length-10);assert.equal(p.get('wordCount').textContent,p.run('lookupWords.length'));assert.equal(p.get('speakingCount').textContent,d.speakingCards.length);
+ assert.equal(p.cards('articleList'),d.articles.length-13);assert.equal(p.cards('wordList'),p.run('lookupWords.length'));assert.equal(p.cards('speakingList'),d.speakingCards.length);assert.equal(p.cards('exprList'),d.expressions.length);assert.ok(d.articles.length>=61&&d.words.length>=557&&d.speakingCards.length>=86&&d.expressions.length>=86);
+ assert.equal(p.get('articleCount').textContent,d.articles.length-13);assert.equal(p.get('wordCount').textContent,p.run('lookupWords.length'));assert.equal(p.get('speakingCount').textContent,d.speakingCards.length);
 });
 test('all 61 historical readers open; all 60 bodies and summaries retained; no invalid mode controls',()=>{
  const p=loadPage(root),d=data(p);let checked=0;
@@ -34,7 +34,7 @@ test('all 61 historical readers open; all 60 bodies and summaries retained; no i
 test('article search, empty result, reset and saved filter',()=>{
  const p=loadPage(root);p.get('articleSearch').value='Why Index Funds';p.context.renderArticles();assert.equal(p.cards('articleList'),1);
  p.get('articleSearch').value='__no_match__';p.context.renderArticles();assert.equal(p.cards('articleList'),0);
- p.get('articleSearch').value='';p.context.renderArticles();assert.equal(p.cards('articleList'),data(p).articles.length-10);
+ p.get('articleSearch').value='';p.context.renderArticles();assert.equal(p.cards('articleList'),data(p).articles.length-13);
  p.context.openArticle(61);p.context.toggleArticleSave();p.context.toggleArticleFilter();assert.equal(p.cards('articleList'),1);
 });
 test('legacy article and word favorites survive reload; retired mastery key is untouched',()=>{
@@ -84,7 +84,7 @@ test('only Read and Library main entries; no Review or mastery actions',()=>{
 test('incremental TEST ONLY #62 adds content without replacing history or templates',()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'del-next-'));
  try{createIncrementalCopy(tmp);for(const f of ['index.html','css/app.css','js/app.js','data/expressions.js'])assert.equal(fs.readFileSync(path.join(tmp,f),'utf8'),read(f));
- const old=data(loadPage(root)),p=loadPage(tmp),d=data(p);assert.equal(p.cards('articleList'),old.articles.length-9);p.context.openArticle(nextNumber);assert.ok(p.get('readerContent').innerHTML.includes(p.context.legacyBody(fixture.body)));
+ const old=data(loadPage(root)),p=loadPage(tmp),d=data(p);assert.equal(p.cards('articleList'),old.articles.length-12);p.context.openArticle(nextNumber);assert.ok(p.get('readerContent').innerHTML.includes(p.context.legacyBody(fixture.body)));
  for(const key of ['articles','words','speakingCards'])assert.deepEqual(d[key].slice(0,old[key].length),old[key]);for(const key of ['archivedArticles','archivedSummaries'])for(const n of Object.keys(old[key]))assert.equal(d[key][n],old[key][n]);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
