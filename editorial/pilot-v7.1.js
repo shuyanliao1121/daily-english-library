@@ -174,6 +174,99 @@ const historicalPilot = {
         ["incremental expenditure","增量支出","p4"],
         ["counterfactual evaluation","反事实评估","p5"]
       ]
+    },
+    {
+      canonicalId: 4, sourceIds: [4,27], title: "The Attention Market", category: "Technology",
+      framework: "Information abundance → attention scarcity → monetization → engagement incentives → opportunity cost",
+      coreIdea: "Digital information is abundant while attention remains scarce; platform design reflects business incentives, which may or may not align with the user's purposes.",
+      summaryZh: "信息的复制与分发成本下降，并未同步增加人的注意力和时间。广告支持的平台可将停留时间及互动转化为广告机会；推荐、通知等设计会受到这种激励影响。互动指标可以衡量服务的一部分价值，也可能偏离用户实际目标。订阅与交易型平台的激励不同，却并不天然与用户一致。评估数字产品时，可追问信息供给、谁从注意力获益、优化目标，以及注意力投入带来的机会成本。",
+      lumen: [
+        {id: "p1", text: "You open your phone to reply to a single message. Someone has shared a film clip; below it is a conversation about the clip, and at the end of that conversation is another recommendation. Twenty minutes later, you are looking at a photograph of a city you have never visited. You cannot quite remember why you picked up the phone."},
+        {id: "p2", text: "For centuries, gaining access to information required money, travel or considerable patience. Today an enormous collection of books, films and conversations can fit inside a pocket. Yet nobody has acquired a longer day. The thing that has become scarce is not something to read, but the time and concentration needed to read it."},
+        {id: "p3", text: "A free social platform can provide genuine enjoyment while earning money from advertising. The longer its visitors remain interested, the more opportunities it may have to show relevant advertisements. A recommendation that discovers a beautiful song for you may simultaneously serve a perfectly ordinary business purpose."},
+        {id: "p4", text: "The difficulty arises when a service starts to measure its success through the amount of attention it receives. A student spending ten minutes finding a useful explanation might obtain more value than someone watching an hour of distracting videos. In a different service, such as a subscription app, a short successful visit might be exactly what the company wants, provided the user finds enough value to return."},
+        {id: "p5", text: "Rather than trying to avoid every distraction, it helps to notice what a visit has cost and what it has given you. A conversation with a friend, an excellent article or an hour spent watching a film can all be worthwhile. The question is whether you would have made the same choice had nothing been competing so persistently for your gaze."}
+      ],
+      umbra: [
+        {id: "p1", text: "The attention economy emerges from an asymmetry between the expanding supply of information and limited human attention. Digital distribution can reduce the marginal cost of copying content without reducing the time required to interpret it. Attention thus becomes a scarce input to consumption, learning and production, even where the monetary price of information approaches zero."},
+        {id: "p2", text: "Scarcity creates an opportunity cost. Time devoted to one activity cannot be simultaneously allocated in full to other incompatible activities, and switching among tasks may impose additional cognitive costs. The abundance of alternatives can amplify comparison friction: discovering more information is not necessarily equivalent to acquiring more useful knowledge."},
+        {id: "p3", text: "Advertising-supported platforms can monetize attention through impressions, clicks and other opportunities to reach potential customers. Personalization and recommendation systems consequently serve two related functions: matching users with relevant material and supporting the commercial objective of the platform. When these objectives overlap, recommendation quality can benefit both parties."},
+        {id: "p4", text: "The potential conflict is a measurement problem. Engagement metrics, such as session length or interaction counts, can be useful proxies for user value, but they do not fully capture whether a visitor achieved an intended goal. Business models also differ: subscriptions depend on continued willingness to pay, while marketplace platforms may emphasize completed transactions. None of these incentives guarantees alignment with user welfare."},
+        {id: "p5", text: "An incentive audit asks who benefits when attention is captured, what behavior the system measures and how that behavior relates to the user's actual objective. The appropriate response need not be maximum abstention: some content provides high informational or recreational value. The relevant question is net benefit after considering the opportunity cost and the quality of time displaced."}
+      ],
+      extension: {id: "extension-1", text: "A recommendation system can shape the environment from which it subsequently learns. More exposure may produce more clicks, which may then lead to further exposure. Observed engagement is therefore partly a result of previous allocation, not merely an independent measure of underlying preference. A useful evaluation would compare outcomes such as successful searches, satisfaction or learning, alongside engagement. When a metric becomes the target, its relationship with the original goal can change; this is the measurement concern behind Goodhart's law.", extension: true},
+      glossary: [
+        ["attention economy","注意力经济","p1"],
+        ["marginal cost","边际成本","p1"],
+        ["opportunity cost","机会成本","p2"],
+        ["comparison friction","比较摩擦","p2"],
+        ["monetize","将……变现","p3"],
+        ["advertising-supported platform","广告支持型平台","p3"],
+        ["engagement metric","互动指标","p4"],
+        ["incentive audit","激励审计","p5"]
+      ]
+    },
+    {
+      canonicalId: 21, sourceIds: [21,44], title: "Following the Crowd", category: "Psychology",
+      framework: "Uncertainty → social proof → correlated signals → reinforcing exposure → independence check",
+      coreIdea: "Social information can reduce search costs, but imitation and social pressure can make a visible majority less informative than the number suggests.",
+      summaryZh: "社会证明在信息不足时是合理的低成本判断工具，但热门度既可能源于质量，也可能由早期曝光、模仿与平台排序共同创造。信息级联发生时，后来的判断依赖前人的行为，数量增加并不意味着独立证据增加。应区分信息性影响和规范性影响；前者源于对他人信息的推断，后者源于归属与声誉压力。面对共识，可做 Independence Check：判断的来源是否独立、是否共享证据、是否受同一排序或奖励驱动，以及有什么直接证据能够改变结论。",
+      lumen: [
+        {id: "p1", text: "Two restaurants face each other across an unfamiliar street. Their menus look much the same, but one has a queue while the other is almost empty. Without tasting either kitchen's food, you already have a reason to prefer the busy one. Perhaps everyone waiting outside knows something you do not."},
+        {id: "p2", text: "Other people's choices are often useful. Reading hundreds of books before choosing one would defeat the purpose of looking for something to read. A friend's recommendation or a thoughtful review can save hours of investigation. In an uncertain world, borrowing information from others is sometimes a sensible thing to do."},
+        {id: "p3", text: "But imagine that the queue began because the first two customers happened to arrive together. The next person saw them and joined, and the next person saw three. By the evening, a long line has formed. What looked like twenty separate recommendations may contain much less than twenty separate judgments."},
+        {id: "p4", text: "There is another reason to follow a crowd. Someone may order the same thing as their friends because they do not want to seem difficult. From a distance, the choice looks like agreement about quality; in reality, it may be an agreement to avoid an awkward conversation. The number of people making a choice does not reveal why they made it."},
+        {id: "p5", text: "The useful question is not simply whether many people believe something. It is how they came to believe it. A collection of independent observations may tell us far more than a thousand repetitions of a single opinion. The crowd is worth listening to, but sometimes it is worth asking who spoke first."}
+      ],
+      umbra: [
+        {id: "p1", text: "Social proof is a decision heuristic in which observed behavior serves as evidence about an uncertain state of the world. When direct assessment is expensive, observing a predecessor's choice can lower information costs. The heuristic is particularly useful when other people possess relevant private information or experience unavailable to the observer."},
+        {id: "p2", text: "Search costs and comparison friction make comprehensive evaluation impractical in many environments. Reviews, rankings and recommendations can summarize useful information. Their informational value depends, however, on the reliability and relevance of the underlying judgments, not merely on the convenience of the summary."},
+        {id: "p3", text: "An information cascade can arise when sequential decision-makers place greater weight on observed earlier actions than on their own private signals. Later choices then reflect earlier choices rather than adding independent evidence. In a digital marketplace, early engagement can generate more visibility, creating positive feedback and potentially magnifying small initial differences. Popularity can be both an outcome and a cause."},
+        {id: "p4", text: "Informational influence and normative influence have different mechanisms. The first occurs when an individual believes others may possess better evidence. The second occurs when conformity avoids social or reputational costs, even if private beliefs remain unchanged. An observed consensus can contain both mechanisms; participation counts alone cannot identify either one."},
+        {id: "p5", text: "The independence check evaluates whether apparent agreement reflects distinct observations, shared information or direct imitation. Correlated signals provide less incremental evidence than equally reliable independent signals. Practical safeguards include collecting judgments before exposing participants to a ranking, checking primary evidence and comparing predictions against outcomes. The objective is calibrated reliance on social information rather than rejection of the crowd."}
+      ],
+      extension: {id: "extension-1", text: "Suppose ten people independently inspect a product and nine find it satisfactory. Compare that with ten people who merely share the same favorable review. The visible agreement may look identical, but the second group has fewer independent observations. Nor does independence alone guarantee accuracy: separate observers may still share a systematic blind spot. Platform operators should distinguish evidence of quality from exposure effects. A high ranking can create additional purchases and reviews, so a relationship between ranking and sales does not, by itself, establish that the system simply discovered superior products.", extension: true},
+      glossary: [
+        ["social proof","社会证明","p1"],
+        ["decision heuristic","决策启发式","p1"],
+        ["private information","私人信息；个体掌握的信息","p1"],
+        ["search cost","搜索成本","p2"],
+        ["information cascade","信息级联","p3"],
+        ["normative influence","规范性影响","p4"],
+        ["informational influence","信息性影响","p4"],
+        ["correlated signals","相关信号","p5"]
+      ]
+    },
+    {
+      canonicalId: 37, sourceIds: [37,50], title: "The Limits of Trust", category: "Technology & AI",
+      framework: "Suggestion → reduced verification → complementary error → disagreement diagnostic → calibrated decisions",
+      coreIdea: "AI output should be treated as a proposal whose trustworthiness depends on evidence, context and consequences; independent human disagreement can trigger targeted verification.",
+      summaryZh: "AI 降低获取答案的执行摩擦，但也可能降低主动核验的意愿，引发自动化偏误。AI 与人类结合是否提高可靠性，取决于错误模式是否互补，而非判断数量或单方平均准确率。分歧可以成为选择性核验的触发器，需要诊断信息差异、目标差异、环境变化或共同偏误，不能机械地判定某一方错误。对重要判断，应将预测与真正目标区分，关注校准、代理指标、数据反馈和后果；最终责任由合适的决策主体承担。",
+      lumen: [
+        {id: "p1", text: "You ask an AI system to explain a difficult question. Within seconds it presents an orderly answer, complete with confident explanations. You may feel an immediate sense of relief. There is a temptation to stop thinking at precisely the moment when thinking becomes most important."},
+        {id: "p2", text: "The machine has made obtaining an answer easier. That is one of its great advantages. But an answer may depend on a missing fact, an incomplete assumption or an outdated understanding of the situation. A thoughtful reader can appreciate the speed of the response while remaining curious about what supports it."},
+        {id: "p3", text: "Imagine an instructor checking a student's unusual solution. The software identifies the unfamiliar approach as an error, while the instructor remembers a theorem that might justify it. In another case, the computer may notice a pattern the instructor overlooked. Collaboration is valuable when the two bring different evidence or abilities to the same problem."},
+        {id: "p4", text: "Disagreement need not become an argument about which side is generally smarter. It may be a reason to reopen the source, examine the assumptions, or clarify the purpose of the question. For a small and reversible decision, that examination can be brief. For something consequential, the cost of being wrong may justify a much more careful check."},
+        {id: "p5", text: "The most useful question to ask a confident answer may be what would change it. A second is what will happen if it proves mistaken. Neither requires distrust of every machine nor faith in every human. Good judgment involves knowing when agreement is enough, when disagreement deserves attention, and when we simply need better evidence."}
+      ],
+      umbra: [
+        {id: "p1", text: "Automation bias describes a tendency to favor automated recommendations, sometimes overlooking contradictory evidence. A fluent, apparently precise answer can reduce the perceived need for verification even when its reliability is uncertain. Ease of acquisition is therefore distinct from epistemic reliability: eliminating execution friction need not imply eliminating useful decision friction."},
+        {id: "p2", text: "An AI recommendation can be treated as a hypothesis supported by particular data and assumptions. Its relevance depends on the task and conditions of deployment. Distribution shift may reduce performance when the environment differs from the one in which the system was evaluated. Calibration concerns the correspondence between expressed confidence and actual reliability; confident presentation alone does not establish good calibration."},
+        {id: "p3", text: "Human-AI collaboration can create value through complementary error patterns. If humans recognize some mistakes a model makes, and the model detects some mistakes humans make, a suitably designed combination may improve decisions. If human judgments simply reproduce the model's recommendation, the second judgment offers little independent information. Overall average accuracy is insufficient: the joint pattern of errors matters."},
+        {id: "p4", text: "Verification capacity is scarce. Disagreement can serve as a verification trigger, but it is not conclusive evidence that either party is wrong. A disagreement diagnostic separates missing information, differing objectives, distribution shift, correlated errors and genuine uncertainty. The response should consider consequences and the expected benefit of checking; high-stakes outcomes may warrant verification even when both sides agree."},
+        {id: "p5", text: "Prediction should also be distinguished from the objective it serves. An automated system can predict a convenient proxy accurately while failing to capture the underlying goal. When recommendations influence actions and those actions influence the data collected for future training, feedback may reinforce existing patterns. Evaluate the joint decision process against relevant outcomes, clarify human oversight responsibilities and preserve routes for correction."}
+      ],
+      extension: {id: "extension-1", text: "A useful experimental comparison evaluates three arrangements: the model alone, human judgment alone and a defined collaboration protocol. Measure not only average accuracy but also consequential errors, independent error patterns, verification time and the handling of uncertain cases. Initial judgments collected before revealing the model's answer can make independence easier to assess. Agreement between two systems sharing similar assumptions should not create an automatic exemption from review. The collaboration protocol is successful only if its additional checks and decisions improve the objective that matters, relative to their costs.", extension: true},
+      glossary: [
+        ["automation bias","自动化偏误","p1"],
+        ["epistemic reliability","认知或知识判断的可靠性","p1"],
+        ["distribution shift","分布偏移","p2"],
+        ["calibration","校准；置信度与实际可靠性的匹配","p2"],
+        ["complementary error","互补性错误","p3"],
+        ["joint pattern of errors","联合错误模式","p3"],
+        ["verification trigger","核验触发条件","p4"],
+        ["human oversight","人工监督","p5"]
+      ]
     }
   ]
 };
